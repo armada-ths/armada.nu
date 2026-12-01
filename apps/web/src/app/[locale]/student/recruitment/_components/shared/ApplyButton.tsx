@@ -117,7 +117,7 @@ export function ApplyButton({
   }
 
   return (
-    <div className="flex flex-col items-center gap-1.5">
+    <div className="flex w-full flex-col items-center gap-1.5">
       <Button asChild variant={variant} size={size} className={className}>
         <Link
           href={href}

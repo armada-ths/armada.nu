@@ -18,7 +18,7 @@ export async function FAQSection() {
   const dict = pgFaqText[locale]
 
   return (
-    <div className="mx-auto mt-10 w-full max-w-150">
+    <div className="mt-10 w-full">
       <Page.Header className="text-licorice mb-2 text-3xl">
         <LocalizedText id="fAQ" />
       </Page.Header>
@@ -26,13 +26,13 @@ export async function FAQSection() {
         <AccordionItem value="faq-1">
           <AccordionTrigger>{dict.workQuestion}</AccordionTrigger>
           <AccordionContent>
-            <P className="mt-0 max-w-125">{dict.workBody}</P>
+            <P className="mt-0">{dict.workBody}</P>
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="faq-2">
           <AccordionTrigger>{dict.benefitsQuestion}</AccordionTrigger>
           <AccordionContent>
-            <P className="mt-0 max-w-125">
+            <P className="mt-0">
               {dict.benefitsBody}{" "}
               <Link
                 className="underline hover:no-underline"
@@ -46,7 +46,7 @@ export async function FAQSection() {
         <AccordionItem value="faq-3">
           <AccordionTrigger>{dict.qualifyQuestion}</AccordionTrigger>
           <AccordionContent>
-            <P className="mt-0 max-w-125">{dict.qualifyBody}</P>
+            <P className="mt-0">{dict.qualifyBody}</P>
           </AccordionContent>
         </AccordionItem>
       </Accordion>

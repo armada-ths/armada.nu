@@ -32,7 +32,7 @@ export function FAQSectionContent({
         <AccordionItem value="faq-1">
           <AccordionTrigger>{dict.timeQuestion}</AccordionTrigger>
           <AccordionContent>
-            <P className="mt-0 max-w-125">{dict.timeIntro}</P>
+            <P className="mt-0">{dict.timeIntro}</P>
             <ul className="mt-2 list-disc space-y-1 pl-6">
               <li>
                 <strong>{uiText(locale, "october")}:</strong> {dict.october}

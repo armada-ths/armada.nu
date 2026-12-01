@@ -32,7 +32,16 @@ const meta = {
       section.getBoundingClientRect().width
     )
     await userEvent.click(question)
-    await expect(canvas.getByText(timeIntro)).toBeVisible()
+    const intro = canvas.getByText(timeIntro)
+    await expect(intro).toBeVisible()
+    const content = intro.parentElement
+    if (!content) throw new Error("Missing FAQ answer container")
+    const { paddingLeft, paddingRight } = getComputedStyle(content)
+    await expect(intro.getBoundingClientRect().width).toBeCloseTo(
+      content.getBoundingClientRect().width -
+        parseFloat(paddingLeft) -
+        parseFloat(paddingRight)
+    )
   }
 } satisfies Meta<typeof FAQSectionContent>
 

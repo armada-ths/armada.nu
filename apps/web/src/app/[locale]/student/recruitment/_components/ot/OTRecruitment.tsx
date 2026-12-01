@@ -1,6 +1,8 @@
 import { P } from "@/app/_components/Paragraph"
 import { otFaqText } from "@/i18n/dictionaries"
 
+import { RecruitmentIntroduction } from "../shared/RecruitmentIntroduction"
+
 import {
   StandardRecruitment,
   type RecruitmentViewProps
@@ -16,6 +18,7 @@ export function OTRecruitment({ recruitment, locale }: RecruitmentViewProps) {
       intro={
         <>
           <P className="mt-4">{otFaqText[locale].description}</P>
+          <RecruitmentIntroduction locale={locale} />
           <FAQSection locale={locale} />
         </>
       }

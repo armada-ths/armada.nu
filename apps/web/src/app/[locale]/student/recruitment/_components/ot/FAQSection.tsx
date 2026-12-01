@@ -16,7 +16,7 @@ export function FAQSection({ locale }: { locale: Locale }) {
   const dict = otFaqText[locale]
 
   return (
-    <div className="mx-auto mt-10 w-full max-w-187.5">
+    <div className="mt-10 w-full">
       <Page.Header className="text-licorice mb-2 text-3xl">
         <LocalizedText id="fAQ" />
       </Page.Header>
@@ -24,7 +24,7 @@ export function FAQSection({ locale }: { locale: Locale }) {
         <AccordionItem value="faq-1">
           <AccordionTrigger>{dict.workQuestion}</AccordionTrigger>
           <AccordionContent>
-            <P className="mt-0 max-w-125">{dict.workBody}</P>
+            <P className="mt-0">{dict.workBody}</P>
           </AccordionContent>
         </AccordionItem>
       </Accordion>
