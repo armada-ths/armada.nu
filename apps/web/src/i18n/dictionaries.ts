@@ -368,6 +368,7 @@ export const otFaqText = {
 } as unknown as Record<
   Locale,
   {
+    description: string
     workQuestion: string
     workBody: string
     differenceQuestion: string

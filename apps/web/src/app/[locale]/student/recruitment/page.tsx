@@ -1,17 +1,20 @@
+import { HostRecruitment } from "./_components/host/HostRecruitment"
+import { OTRecruitment } from "./_components/ot/OTRecruitment"
+import { PGRecruitment } from "./_components/pg/PGRecruitment"
 import { RecruitmentRoles } from "./_components/shared/RecruitmentRoles"
 import { pageMetadata } from "@/i18n/metadata"
 import { localeAlternates } from "@/i18n/metadata"
 import { localizedText } from "@armada/shared/i18n/routing"
 import { P } from "@/app/_components/Paragraph"
-import { PhotoSlideCarousel } from "@/app/_components/PhotoSlideCarousel"
 import { RecruitmentBanner } from "@/app/_components/Recruitment"
-import { FAQSection } from "@/app/[locale]/student/recruitment/_components/host/FAQSection"
 import { ApplyButton } from "@/app/[locale]/student/recruitment/_components/shared/ApplyButton"
 import { EmailListSignup } from "@/app/[locale]/student/recruitment/_components/shared/EmailListSignup"
-import { RecruitmentDescription } from "@/app/[locale]/student/recruitment/_components/shared/RecruitmentDescription"
 import { ComingSoonPage } from "@/components/shared/ComingSoonPage"
 import { feature } from "@/components/shared/feature"
-import { fetchRecruitment } from "@/components/shared/hooks/api/useRecruitment"
+import {
+  fetchRecruitment,
+  type RecruitmentType
+} from "@/components/shared/hooks/api/useRecruitment"
 import { Page } from "@/components/shared/Page"
 import {
   AccordionContent,
@@ -27,6 +30,12 @@ import { Metadata } from "next"
 import ReactMarkdown from "react-markdown"
 
 import { recruitmentPageText } from "@/i18n/dictionaries"
+
+const variantContent = {
+  host: HostRecruitment,
+  ot: OTRecruitment,
+  pg: PGRecruitment
+} satisfies Record<RecruitmentType, React.ComponentType>
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale()
@@ -53,6 +62,9 @@ export default async function RecruitmentPage() {
     }
   })
 
+  const VariantContent = data?.recruitmentType
+    ? variantContent[data.recruitmentType]
+    : null
   const groupEntries = Object.entries(data?.groups ?? {}).sort(([a], [b]) =>
     b.localeCompare(a)
   )
@@ -80,33 +92,6 @@ export default async function RecruitmentPage() {
           description: dict.signupClosedBody
         }
 
-  const promotionalPhotos: { source: string; altText: string }[] = [
-    {
-      source: "/construction_pictures/Armada Construction Weekend-01.jpg",
-      altText: dict.title
-    },
-    {
-      source: "/construction_pictures/Armada Construction Weekend-06.jpg",
-      altText: dict.title
-    },
-    {
-      source: "/construction_pictures/Armada Construction Weekend-07.jpg",
-      altText: dict.title
-    },
-    {
-      source: "/construction_pictures/Armada Construction Weekend-19.jpg",
-      altText: dict.title
-    },
-    {
-      source: "/construction_pictures/Armada Construction Weekend-32.jpg",
-      altText: dict.title
-    },
-    {
-      source: "/construction_pictures/Armada Construction Weekend-33.JPG",
-      altText: dict.title
-    }
-  ]
-
   return (
     <>
       <div className="h-20" />
@@ -115,18 +100,12 @@ export default async function RecruitmentPage() {
         <Page.Boundary>
           <Page.Header>{recruitmentName}</Page.Header>
           <div className="mt-8 mb-20 flex flex-1 flex-col">
-            {/* <Page.Header tier="secondary">
-            Open {DateTime.fromISO(data.start_date).toFormat("d MMM")} -{" "}
-            {DateTime.fromISO(data.end_date).toFormat("d MMM")}
-          </Page.Header> */}
             <Alert className="mb-2">
               <Sparkles size={20} />
               <AlertTitle>{dict.alertTitle}</AlertTitle>
               <AlertDescription>{dict.alertBody}</AlertDescription>
             </Alert>
-            <PhotoSlideCarousel photoSrc={promotionalPhotos} />
-            <RecruitmentDescription />
-            <FAQSection />
+            {VariantContent && <VariantContent />}
             <div className="mt-14 hidden justify-center sm:flex">
               {data ? (
                 <ApplyButton

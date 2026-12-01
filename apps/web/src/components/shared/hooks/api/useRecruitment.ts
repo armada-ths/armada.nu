@@ -8,7 +8,10 @@ export interface RecruitmentGroup {
   descriptionSv?: string | null
 }
 
+export type RecruitmentType = "host" | "ot" | "pg"
+
 export interface Recruitment {
+  recruitmentType?: RecruitmentType | null
   name: string
   nameSv?: string | null
   link: string

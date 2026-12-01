@@ -344,6 +344,7 @@
     "processBody": "After you've submitted your application, we will invite you to a digital interview that will take about 20 minutes. After we have interviewed all candidates, we will start the selection process and get back to you before September 22nd. If you get accepted, you will join the great Host Kick-off on September 27th."
   },
   "otFaqText": {
+    "description": "The Operations Team turns the plans for Armada into reality. As a team leader you lead hosts, and as a coordinator you take responsibility for a specific area.",
     "workQuestion": "How much work is it to be part of the Operations Team?",
     "workBody": "The time you need to spend on Armada as an OT varies between roles, but is usually 1-5 hours per week, with some roles having a more distributed workload and others requiring more time before and during the fair (17th - 18th November). Everyone in Armada is also expected to take part in the Construction Weekend before the fair (14th -15th November).",
     "differenceQuestion": "What is the difference between a Team Leader and a Coordinator?",
@@ -524,7 +525,7 @@
     "fAQ": "FAQ",
     "november": "November:",
     "1415Nov": "(14-15 Nov):",
-    "projectManagerArmada2026": "Project Manager, Armada 2026",
+    "projectManagerArmada": "Project Manager, Armada",
     "hiMyNameIs": "Hi, my name is",
     "andImTheProjectManagerForArmada": "and I’m the project manager for Armada 2026. I’m determined to challenge myself and the rest of the project group in making the best Armada in many years. If you want to know more about my vision or you have any other questions surrounding the project group,",
     "contactMe": "contact me",

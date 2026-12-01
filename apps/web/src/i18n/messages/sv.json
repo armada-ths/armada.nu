@@ -344,6 +344,7 @@
     "processBody": "När du har skickat in din ansökan bjuder vi in dig till en digital intervju som tar ungefär 20 minuter. När vi har intervjuat alla kandidater börjar urvalsprocessen och vi återkommer före den 22 september. Om du blir antagen deltar du i Host Kick-off den 27 september."
   },
   "otFaqText": {
+    "description": "Operations Team gör Armadas planer till verklighet. Som teamledare leder du värdar och som koordinator ansvarar du för ett särskilt område.",
     "workQuestion": "Hur mycket arbete innebär det att vara med i Operations Team?",
     "workBody": "Tiden du behöver lägga på Armada som OT varierar mellan roller, men är vanligtvis 1-5 timmar per vecka. Vissa roller har en mer utspridd arbetsbelastning medan andra kräver mer tid före och under mässan (17-18 november). Alla i Armada förväntas också delta under bygghelgen före mässan (14-15 november).",
     "differenceQuestion": "Vad är skillnaden mellan en teamledare och en koordinator?",
@@ -524,7 +525,7 @@
     "fAQ": "Vanliga frågor",
     "november": "November:",
     "1415Nov": "(14–15 nov):",
-    "projectManagerArmada2026": "Projektledare, Armada 2026",
+    "projectManagerArmada": "Projektledare, Armada",
     "hiMyNameIs": "Hej, jag heter",
     "andImTheProjectManagerForArmada": "och jag är projektledare för Armada 2026. Jag vill utmana mig själv och resten av projektgruppen att skapa den bästa Armada-mässan på många år. Om du vill veta mer om min vision eller har andra frågor om projektgruppen,",
     "contactMe": "kontakta mig",
