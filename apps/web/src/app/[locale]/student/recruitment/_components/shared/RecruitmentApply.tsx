@@ -17,14 +17,18 @@ export function RecruitmentApply({
     <div
       className={
         mobile
-          ? "sticky bottom-8 z-20 mt-12 w-full sm:hidden"
-          : "mt-14 hidden w-full sm:block"
+          ? "sticky inset-x-4 bottom-8 z-20 mt-12 flex justify-center sm:hidden"
+          : "mt-14 hidden justify-center sm:flex"
       }>
       <ApplyButton
         href={recruitment.link}
         size="lg"
         variant={mobile ? "noShadow" : undefined}
-        className="bg-grapefruit text-snow h-auto min-h-11 w-full px-4 py-2 text-center whitespace-normal"
+        className={
+          mobile
+            ? "bg-grapefruit text-snow w-full max-w-[70vw]"
+            : "bg-grapefruit text-snow"
+        }
         mobile={mobile}
         startDate={recruitment.start_date}
         endDate={recruitment.end_date}

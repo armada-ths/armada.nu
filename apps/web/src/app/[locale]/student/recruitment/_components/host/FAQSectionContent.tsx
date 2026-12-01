@@ -28,7 +28,7 @@ export function FAQSectionContent({
       <Page.Header className="text-licorice mb-2 text-3xl">
         <LocalizedText id="fAQ" />
       </Page.Header>
-      <Accordion type="single" collapsible className="space-y-6">
+      <Accordion type="single" collapsible className="space-y-3">
         <AccordionItem value="faq-1">
           <AccordionTrigger>{dict.timeQuestion}</AccordionTrigger>
           <AccordionContent>

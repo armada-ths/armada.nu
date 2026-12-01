@@ -6,6 +6,7 @@ import { Sparkles } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { RecruitmentApply } from "./RecruitmentApply"
+import { RecruitmentEmailSignup } from "./RecruitmentEmailSignup"
 import { RecruitmentResults } from "./RecruitmentResults"
 
 export interface RecruitmentViewProps {
@@ -30,11 +31,14 @@ export function StandardRecruitment({
       </Alert>
       {intro}
       <RecruitmentApply recruitment={recruitment} placement="middle" />
-      <RecruitmentResults
-        recruitment={recruitment}
-        locale={locale}
-        roleIntro={roleIntro}
-      />
+      <div className="flex-1">
+        <RecruitmentResults
+          recruitment={recruitment}
+          locale={locale}
+          roleIntro={roleIntro}
+        />
+        <RecruitmentEmailSignup recruitment={recruitment} locale={locale} />
+      </div>
       <RecruitmentApply recruitment={recruitment} placement="bottom" />
       <RecruitmentApply recruitment={recruitment} placement="sticky_mobile" />
     </>

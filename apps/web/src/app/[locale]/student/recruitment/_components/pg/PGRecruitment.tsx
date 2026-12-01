@@ -1,6 +1,7 @@
 import { fetchOrganization } from "@/components/shared/hooks/api/useOrganization"
 
 import { RecruitmentApply } from "../shared/RecruitmentApply"
+import { RecruitmentEmailSignup } from "../shared/RecruitmentEmailSignup"
 import { RecruitmentResults } from "../shared/RecruitmentResults"
 import type { RecruitmentViewProps } from "../shared/StandardRecruitment"
 import { FAQSection } from "./FAQSection"
@@ -34,7 +35,11 @@ export async function PGRecruitment({
       <Testimonial />
       <RecruitmentApply recruitment={recruitment} placement="sticky_mobile" />
       <FAQSection />
-      <RecruitmentResults recruitment={recruitment} locale={locale} />
+      <div className="flex-1">
+        <RecruitmentResults recruitment={recruitment} locale={locale} />
+        <RecruitmentApply recruitment={recruitment} placement="bottom" />
+        <RecruitmentEmailSignup recruitment={recruitment} locale={locale} />
+      </div>
     </>
   )
 }

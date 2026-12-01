@@ -7,11 +7,9 @@ import {
 } from "@/components/ui/accordion"
 import { recruitmentPageText } from "@/i18n/dictionaries"
 import { localizedText } from "@armada/shared/i18n/routing"
-import { DateTime } from "luxon"
 import type { ReactNode } from "react"
 import ReactMarkdown from "react-markdown"
 
-import { EmailListSignup } from "./EmailListSignup"
 import { RecruitmentRoles } from "./RecruitmentRoles"
 import type { RecruitmentViewProps } from "./StandardRecruitment"
 
@@ -26,34 +24,8 @@ export function RecruitmentResults({
   )
   const hasAvailableRoles = groupEntries.some(([, group]) => group.length > 0)
   const isProjectGroup = recruitment?.recruitmentType === "pg"
-  const now = DateTime.now()
-  const recruitmentOpen =
-    recruitment != null &&
-    DateTime.fromISO(recruitment.start_date) <= now &&
-    now < DateTime.fromISO(recruitment.end_date)
-
-  const emailSignupCopy =
-    !isProjectGroup && !hasAvailableRoles
-      ? {
-          title: dict.signupNoRolesTitle,
-          description: dict.signupNoRolesBody
-        }
-      : recruitmentOpen
-        ? {
-            title: dict.signupOpenTitle,
-            description: isProjectGroup
-              ? dict.signupOpenPgBody
-              : dict.signupOpenBody
-          }
-        : {
-            title: dict.signupClosedTitle,
-            description: hasAvailableRoles
-              ? dict.signupClosedBody
-              : dict.signupNoRolesBody
-          }
-
   return (
-    <div className="flex-1">
+    <>
       {(!isProjectGroup || hasAvailableRoles) && (
         <Page.Header
           tier="secondary"
@@ -139,9 +111,6 @@ export function RecruitmentResults({
           </RecruitmentRoles>
         </>
       )}
-      <div className="mt-6">
-        <EmailListSignup {...emailSignupCopy} />
-      </div>
-    </div>
+    </>
   )
 }
