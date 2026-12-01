@@ -8,14 +8,11 @@ import {
   AccordionTrigger
 } from "@/components/ui/accordion"
 
-import { getRequestLocale } from "@/lib/i18n-server"
+import type { Locale } from "@armada/shared/i18n/routing"
 
 import { otFaqText } from "@/i18n/dictionaries"
 
-import { OTRoleTypes } from "./OTRoleTypes"
-
-export async function FAQSection() {
-  const locale = await getRequestLocale()
+export function FAQSection({ locale }: { locale: Locale }) {
   const dict = otFaqText[locale]
 
   return (
@@ -28,12 +25,6 @@ export async function FAQSection() {
           <AccordionTrigger>{dict.workQuestion}</AccordionTrigger>
           <AccordionContent>
             <P className="mt-0 max-w-125">{dict.workBody}</P>
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="faq-2">
-          <AccordionTrigger>{dict.differenceQuestion}</AccordionTrigger>
-          <AccordionContent>
-            <OTRoleTypes locale={locale} />
           </AccordionContent>
         </AccordionItem>
       </Accordion>

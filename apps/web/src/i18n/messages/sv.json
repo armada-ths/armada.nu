@@ -345,9 +345,9 @@
     "processBody": "När du har skickat in din ansökan bjuder vi in dig till en digital intervju som tar ungefär 20 minuter. När vi har intervjuat alla kandidater börjar urvalsprocessen och vi återkommer före den 22 september. Om du blir antagen deltar du i Host Kick-off den 27 september."
   },
   "otFaqText": {
+    "description": "Operations Team gör Armadas planer till verklighet. Som teamledare leder du värdar och som koordinator ansvarar du för ett särskilt område.",
     "workQuestion": "Hur mycket arbete innebär det att vara med i Operations Team?",
-    "workBody": "Tiden du behöver lägga på Armada som OT varierar mellan roller, men är vanligtvis 1-5 timmar per vecka. Vissa roller har en mer utspridd arbetsbelastning medan andra kräver mer tid före och under mässan (17-18 november). Alla i Armada förväntas också delta under bygghelgen före mässan (14-15 november).",
-    "differenceQuestion": "Vad är skillnaden mellan en teamledare och en koordinator?",
+    "workBody": "De flesta OT-roller tar 1–5 timmar i veckan. Arbetsbelastningen varierar mellan roller och ökar vanligtvis inför och under mässan. Alla i Armada förväntas delta i bygghelgen före mässan.",
     "intro": "Operations Team består av två typer av roller, båda viktiga för projektet men med olika fokus under mässan:",
     "leader": "Teamledare",
     "leaderBody": "Du leder och ansvarar för en grupp värdar. Utöver planeringen ansvarar du för att delegera uppgifter, motivera teamet och följa upp deras arbete under mässan.",
@@ -374,7 +374,6 @@
     "marketingBody": "Vår mässa, våra event och vår organisation behöver stark marknadsföring för att nå rätt studenter och företag och skapa engagemang och långsiktiga relationer år efter år. Våra marknadsföringsansvariga i projektgruppen är inte bara webbutvecklare, designers och innehållsskapare, utan också skarpa strateger som håller Armadas mål i centrum."
   },
   "recruitmentDescriptionText": {
-    "otBenefits": "I Armada får du träffa studenter från olika sektioner, få värdefull erfarenhet till ditt CV, lära känna utställarna bättre och ha riktigt roligt!",
     "paragraphs": {
       "0": "Armada är en snabbt växande organisation som går från 1 person till över 200 varje år. Nu har du chansen att bli en del av en fantastisk gemenskap av ambitiösa människor som vill skapa något stort: en arbetsmarknadsmässa för alla studenter på KTH.",
       "1": "Som volontär i Armada får du vara en del av ett viktigt projekt som hjälper KTH-studenter att hitta sin drömarbetsgivare. Du får värdefull erfarenhet, utvecklar mjuka färdigheter som hjälper dig i framtiden och träffar nya människor utanför din sektion.",
@@ -630,9 +629,9 @@
     "applicationOpensOnFormattedStartDate": "Ansökan öppnar {formattedStartDate}",
     "applyToArmada": "Ansök till Armada!",
     "exhibitorSignup": "Anmälan för utställare",
-    "oTAPPLICATIONSARECLOSED": "ANSÖKAN ÄR STÄNGD",
-    "hOSTAPPLICATIONSCLOSESIN": "VÄRDANSÖKAN STÄNGER OM",
-    "dAYS": "DAGAR",
+    "recruitmentBannerClosing": "{type, select, host {VÄRDANSÖKAN STÄNGER OM} ot {ANSÖKAN TILL OPERATIONS TEAM STÄNGER OM} pg {ANSÖKAN TILL PROJEKTGRUPPEN STÄNGER OM} other {ANSÖKAN STÄNGER OM}}",
+    "recruitmentBannerClosed": "{type, select, host {VÄRDANSÖKAN ÄR STÄNGD} ot {ANSÖKAN TILL OPERATIONS TEAM ÄR STÄNGD} pg {ANSÖKAN TILL PROJEKTGRUPPEN ÄR STÄNGD} other {ANSÖKAN ÄR STÄNGD}}",
+    "recruitmentBannerDays": "{days, plural, one {# DAG} other {# DAGAR}}",
     "loadingTheMap": "Laddar kartan...",
     "goBack": "Gå tillbaka",
     "fairDaysLabel": "Mässdagar ({dates}):",

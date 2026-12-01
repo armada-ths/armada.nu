@@ -1,19 +1,17 @@
-import type { ReactNode } from "react"
-
 import { fetchOrganization } from "@/components/shared/hooks/api/useOrganization"
 
+import { RecruitmentApply } from "../shared/RecruitmentApply"
+import { RecruitmentResults } from "../shared/RecruitmentResults"
+import type { RecruitmentViewProps } from "../shared/StandardRecruitment"
 import { FAQSection } from "./FAQSection"
 import { Profile } from "./Profile"
 import { RecruitmentDescription } from "./RecruitmentDescription"
 import { Testimonial } from "./Testimonial"
 
 export async function PGRecruitment({
-  desktopApply,
-  mobileApply
-}: {
-  desktopApply: ReactNode
-  mobileApply: ReactNode
-}) {
+  recruitment,
+  locale
+}: RecruitmentViewProps) {
   const organization = await fetchOrganization()
   const managers = organization
     .filter(group => group.name.toLowerCase().includes("project manager"))
@@ -31,11 +29,12 @@ export async function PGRecruitment({
   return (
     <>
       {projectManager && <Profile profile={projectManager} />}
-      {desktopApply}
+      <RecruitmentApply recruitment={recruitment} placement="middle" />
       <RecruitmentDescription />
       <Testimonial />
-      {mobileApply}
+      <RecruitmentApply recruitment={recruitment} placement="sticky_mobile" />
       <FAQSection />
+      <RecruitmentResults recruitment={recruitment} locale={locale} />
     </>
   )
 }

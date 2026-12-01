@@ -1,12 +1,14 @@
 import { PhotoSlideCarousel } from "@/app/_components/PhotoSlideCarousel"
 import { recruitmentPageText } from "@/i18n/dictionaries"
-import { getRequestLocale } from "@/lib/i18n-server"
 
 import { RecruitmentDescription } from "../shared/RecruitmentDescription"
+import {
+  StandardRecruitment,
+  type RecruitmentViewProps
+} from "../shared/StandardRecruitment"
 import { FAQSection } from "./FAQSection"
 
-export async function HostRecruitment() {
-  const locale = await getRequestLocale()
+export function HostRecruitment({ recruitment, locale }: RecruitmentViewProps) {
   const dict = recruitmentPageText[locale]
   const promotionalPhotos: { source: string; altText: string }[] = [
     {
@@ -36,10 +38,16 @@ export async function HostRecruitment() {
   ]
 
   return (
-    <>
-      <PhotoSlideCarousel photoSrc={promotionalPhotos} />
-      <RecruitmentDescription />
-      <FAQSection />
-    </>
+    <StandardRecruitment
+      recruitment={recruitment}
+      locale={locale}
+      intro={
+        <>
+          <PhotoSlideCarousel photoSrc={promotionalPhotos} />
+          <RecruitmentDescription />
+          <FAQSection />
+        </>
+      }
+    />
   )
 }
