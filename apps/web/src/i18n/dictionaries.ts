@@ -341,6 +341,7 @@ export const recruitmentPageText = {
     signupNoRolesBody: string
     signupOpenTitle: string
     signupOpenBody: string
+    signupOpenPgBody: string
     signupClosedTitle: string
     signupClosedBody: string
   }
@@ -368,9 +369,9 @@ export const otFaqText = {
 } as unknown as Record<
   Locale,
   {
+    description: string
     workQuestion: string
     workBody: string
-    differenceQuestion: string
     intro: string
     leader: string
     leaderBody: string

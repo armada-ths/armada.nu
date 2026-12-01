@@ -28,11 +28,11 @@ export function FAQSectionContent({
       <Page.Header className="text-licorice mb-2 text-3xl">
         <LocalizedText id="fAQ" />
       </Page.Header>
-      <Accordion type="single" collapsible className="space-y-6">
+      <Accordion type="single" collapsible className="space-y-3">
         <AccordionItem value="faq-1">
           <AccordionTrigger>{dict.timeQuestion}</AccordionTrigger>
           <AccordionContent>
-            <P className="mt-0 max-w-125">{dict.timeIntro}</P>
+            <P className="mt-0">{dict.timeIntro}</P>
             <ul className="mt-2 list-disc space-y-1 pl-6">
               <li>
                 <strong>{uiText(locale, "october")}:</strong> {dict.october}

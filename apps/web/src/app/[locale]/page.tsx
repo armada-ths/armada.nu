@@ -145,7 +145,7 @@ export default async function HomePage() {
     <>
       <NavigationMenu />
       <Page.Background>
-        <RecruitmentBanner />
+        <RecruitmentBanner recruitment={recruitment} />
         <Page.Boundary>
           <Hero1
             heading={pageDict.heroHeading}

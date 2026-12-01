@@ -20,7 +20,7 @@ export function Profile({ profile }: { profile: Person }) {
         <div>
           <p className="font-semibold">{profile.name}</p>
           <p className="text-sm opacity-80">
-            <LocalizedText id="projectManagerArmada2026" />
+            <LocalizedText id="projectManagerArmada" />
           </p>
         </div>
       </div>
@@ -48,10 +48,10 @@ export function Profile({ profile }: { profile: Person }) {
           />
         </Avatar>
 
-        <div className="max-w-prose">
+        <div className="min-w-0 flex-1">
           <p className="mt-1.5 font-semibold">{profile.name}</p>
           <p className="mb-4 text-sm opacity-80">
-            <LocalizedText id="projectManagerArmada2026" />
+            <LocalizedText id="projectManagerArmada" />
           </p>
 
           <P className="text-base">

@@ -8,36 +8,23 @@ import {
   AccordionTrigger
 } from "@/components/ui/accordion"
 
-import { getRequestLocale } from "@/lib/i18n-server"
+import type { Locale } from "@armada/shared/i18n/routing"
 
 import { otFaqText } from "@/i18n/dictionaries"
 
-export async function FAQSection() {
-  const locale = await getRequestLocale()
+export function FAQSection({ locale }: { locale: Locale }) {
   const dict = otFaqText[locale]
 
   return (
-    <div className="mx-auto mt-10 w-full max-w-187.5">
+    <div className="mt-10 w-full">
       <Page.Header className="text-licorice mb-2 text-3xl">
         <LocalizedText id="fAQ" />
       </Page.Header>
-      <Accordion type="single" collapsible className="space-y-6">
+      <Accordion type="single" collapsible className="space-y-3">
         <AccordionItem value="faq-1">
           <AccordionTrigger>{dict.workQuestion}</AccordionTrigger>
           <AccordionContent>
-            <P className="mt-0 max-w-125">{dict.workBody}</P>
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="faq-2">
-          <AccordionTrigger>{dict.differenceQuestion}</AccordionTrigger>
-          <AccordionContent>
-            <P className="mt-0">{dict.intro}</P>
-            <P className="mt-4">
-              <strong>{dict.leader}:</strong> {dict.leaderBody}
-            </P>
-            <P className="mt-4">
-              <strong>{dict.coordinator}:</strong> {dict.coordinatorBody}
-            </P>
+            <P className="mt-0">{dict.workBody}</P>
           </AccordionContent>
         </AccordionItem>
       </Accordion>
