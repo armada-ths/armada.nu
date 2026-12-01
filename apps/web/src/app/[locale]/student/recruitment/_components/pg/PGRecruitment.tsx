@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+
 import { fetchOrganization } from "@/components/shared/hooks/api/useOrganization"
 
 import { FAQSection } from "./FAQSection"
@@ -5,27 +7,34 @@ import { Profile } from "./Profile"
 import { RecruitmentDescription } from "./RecruitmentDescription"
 import { Testimonial } from "./Testimonial"
 
-export async function PGRecruitment() {
+export async function PGRecruitment({
+  desktopApply,
+  mobileApply
+}: {
+  desktopApply: ReactNode
+  mobileApply: ReactNode
+}) {
   const organization = await fetchOrganization()
-  const projectManager = organization
-    .find(group => group.name === "Project Manager")
-    ?.people.find(
-      person =>
-        person.rank?.trim().toLowerCase() === "project manager" ||
-        person.role.trim().toLowerCase() === "project manager"
+  const managers = organization
+    .filter(group => group.name.toLowerCase().includes("project manager"))
+    .flatMap(group => group.people)
+  const projectManager =
+    managers.find(person =>
+      /^project manager(?:\s*[-–—]\s*project manager)?$/i.test(
+        person.role.trim()
+      )
+    ) ??
+    managers.find(
+      person => person.rank?.trim().toLowerCase() === "project manager"
     )
 
   return (
     <>
+      {projectManager && <Profile profile={projectManager} />}
+      {desktopApply}
       <RecruitmentDescription />
-      <div className="mt-8">
-        <Testimonial />
-      </div>
-      {projectManager && (
-        <div className="mt-8">
-          <Profile profile={projectManager} />
-        </div>
-      )}
+      <Testimonial />
+      {mobileApply}
       <FAQSection />
     </>
   )

@@ -12,6 +12,8 @@ import { getRequestLocale } from "@/lib/i18n-server"
 
 import { otFaqText } from "@/i18n/dictionaries"
 
+import { OTRoleTypes } from "./OTRoleTypes"
+
 export async function FAQSection() {
   const locale = await getRequestLocale()
   const dict = otFaqText[locale]
@@ -31,13 +33,7 @@ export async function FAQSection() {
         <AccordionItem value="faq-2">
           <AccordionTrigger>{dict.differenceQuestion}</AccordionTrigger>
           <AccordionContent>
-            <P className="mt-0">{dict.intro}</P>
-            <P className="mt-4">
-              <strong>{dict.leader}:</strong> {dict.leaderBody}
-            </P>
-            <P className="mt-4">
-              <strong>{dict.coordinator}:</strong> {dict.coordinatorBody}
-            </P>
+            <OTRoleTypes locale={locale} />
           </AccordionContent>
         </AccordionItem>
       </Accordion>

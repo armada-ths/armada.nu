@@ -1,20 +1,19 @@
 import { HostRecruitment } from "./_components/host/HostRecruitment"
-import { OTRecruitment } from "./_components/ot/OTRecruitment"
+import { OTRoleTypes } from "./_components/ot/OTRoleTypes"
 import { PGRecruitment } from "./_components/pg/PGRecruitment"
+import { RecruitmentDescription } from "./_components/shared/RecruitmentDescription"
 import { RecruitmentRoles } from "./_components/shared/RecruitmentRoles"
 import { pageMetadata } from "@/i18n/metadata"
 import { localeAlternates } from "@/i18n/metadata"
 import { localizedText } from "@armada/shared/i18n/routing"
+import { cn } from "@/lib/utils"
 import { P } from "@/app/_components/Paragraph"
 import { RecruitmentBanner } from "@/app/_components/Recruitment"
 import { ApplyButton } from "@/app/[locale]/student/recruitment/_components/shared/ApplyButton"
 import { EmailListSignup } from "@/app/[locale]/student/recruitment/_components/shared/EmailListSignup"
 import { ComingSoonPage } from "@/components/shared/ComingSoonPage"
 import { feature } from "@/components/shared/feature"
-import {
-  fetchRecruitment,
-  type RecruitmentType
-} from "@/components/shared/hooks/api/useRecruitment"
+import { fetchRecruitment } from "@/components/shared/hooks/api/useRecruitment"
 import { Page } from "@/components/shared/Page"
 import {
   AccordionContent,
@@ -30,12 +29,6 @@ import { Metadata } from "next"
 import ReactMarkdown from "react-markdown"
 
 import { recruitmentPageText } from "@/i18n/dictionaries"
-
-const variantContent = {
-  host: HostRecruitment,
-  ot: OTRecruitment,
-  pg: PGRecruitment
-} satisfies Record<RecruitmentType, React.ComponentType>
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale()
@@ -62,12 +55,14 @@ export default async function RecruitmentPage() {
     }
   })
 
-  const VariantContent = data?.recruitmentType
-    ? variantContent[data.recruitmentType]
-    : null
-  const groupEntries = Object.entries(data?.groups ?? {}).sort(([a], [b]) =>
-    b.localeCompare(a)
-  )
+  const isHost = data?.recruitmentType === "host"
+  const isOT = data?.recruitmentType === "ot"
+  const isPG = data?.recruitmentType === "pg"
+  const showBanner = isHost || !data?.recruitmentType
+  const groupEntries = Object.entries(data?.groups ?? {})
+  if (!isOT) {
+    groupEntries.sort(([a], [b]) => b.localeCompare(a))
+  }
   const hasAvailableRoles = groupEntries.some(([, group]) => group.length > 0)
   const now = DateTime.now()
   const recruitmentOpen =
@@ -77,63 +72,117 @@ export default async function RecruitmentPage() {
   const recruitmentName =
     localizedText(locale, data?.name, data?.nameSv) || dict.title
 
-  const emailSignupCopy = !hasAvailableRoles
-    ? {
-        title: dict.signupNoRolesTitle,
-        description: dict.signupNoRolesBody
-      }
-    : recruitmentOpen
+  const emailSignupCopy =
+    !isPG && !hasAvailableRoles
       ? {
-          title: dict.signupOpenTitle,
-          description: dict.signupOpenBody
+          title: dict.signupNoRolesTitle,
+          description: dict.signupNoRolesBody
         }
-      : {
-          title: dict.signupClosedTitle,
-          description: dict.signupClosedBody
-        }
+      : recruitmentOpen
+        ? {
+            title: dict.signupOpenTitle,
+            description: isPG ? dict.signupOpenPgBody : dict.signupOpenBody
+          }
+        : {
+            title: dict.signupClosedTitle,
+            description: isPG ? dict.signupNoRolesBody : dict.signupClosedBody
+          }
+
+  const desktopApply = (
+    <div
+      className={cn(
+        "hidden justify-center sm:flex",
+        isPG && "mt-8",
+        isOT && "mt-10",
+        !isPG && !isOT && "mt-14"
+      )}>
+      {data ? (
+        <ApplyButton
+          href={data.link}
+          size="lg"
+          className="bg-grapefruit text-snow"
+          startDate={data.start_date}
+          endDate={data.end_date}
+          tracking={{
+            eventName: "recruitment_apply_click",
+            eventData: { location: "recruitment_middle" }
+          }}
+        />
+      ) : null}
+    </div>
+  )
+  const mobileApply = (
+    <div className="sticky inset-x-4 bottom-8 z-20 mt-12 flex justify-center sm:hidden">
+      {data ? (
+        <ApplyButton
+          href={data.link}
+          variant="noShadow"
+          size="lg"
+          className="bg-grapefruit text-snow w-full max-w-[70vw]"
+          mobile
+          startDate={data.start_date}
+          endDate={data.end_date}
+          tracking={{
+            eventName: "recruitment_apply_click",
+            eventData: { location: "recruitment_sticky_mobile" }
+          }}
+        />
+      ) : null}
+    </div>
+  )
+
+  if (isPG) {
+    return (
+      <Page.Background withIndents>
+        <Page.Boundary style={{ maxWidth: 750 }}>
+          <Page.Header>{recruitmentName}</Page.Header>
+          <div className="mt-8 mb-32 flex flex-1 flex-col">
+            <PGRecruitment
+              desktopApply={desktopApply}
+              mobileApply={mobileApply}
+            />
+            <div className="mt-6">
+              <EmailListSignup {...emailSignupCopy} />
+            </div>
+          </div>
+        </Page.Boundary>
+      </Page.Background>
+    )
+  }
 
   return (
     <>
-      <div className="h-20" />
-      <RecruitmentBanner />
-      <Page.Background withIndents avoidHeader>
-        <Page.Boundary>
+      {showBanner && <div className="h-20" />}
+      {showBanner && <RecruitmentBanner />}
+      <Page.Background withIndents avoidHeader={showBanner}>
+        <Page.Boundary {...(isOT ? { style: { maxWidth: 750 } } : {})}>
           <Page.Header>{recruitmentName}</Page.Header>
           <div className="mt-8 mb-20 flex flex-1 flex-col">
-            <Alert className="mb-2">
-              <Sparkles size={20} />
+            <Alert className={isOT ? "mb-4" : "mb-2"}>
+              {!isOT && <Sparkles size={20} />}
               <AlertTitle>{dict.alertTitle}</AlertTitle>
               <AlertDescription>{dict.alertBody}</AlertDescription>
             </Alert>
-            {VariantContent && <VariantContent />}
-            <div className="mt-14 hidden justify-center sm:flex">
-              {data ? (
-                <ApplyButton
-                  href={data.link}
-                  size="lg"
-                  className="bg-grapefruit text-snow"
-                  startDate={data.start_date}
-                  endDate={data.end_date}
-                  tracking={{
-                    eventName: "recruitment_apply_click",
-                    eventData: { location: "recruitment_middle" }
-                  }}
-                />
-              ) : null}
-            </div>
+            {isHost && <HostRecruitment />}
+            {isOT && <RecruitmentDescription variant="ot" />}
+            {desktopApply}
             <div className="flex-1">
               <Page.Header
                 tier="secondary"
-                className="text-melon mt-14 text-4xl md:mt-10">
+                className={cn(
+                  "text-melon text-4xl",
+                  isOT ? "mt-10" : "mt-14 md:mt-10"
+                )}>
                 {dict.availableRoles}
               </Page.Header>
               {hasAvailableRoles ? (
                 <div>
+                  {isOT && <OTRoleTypes locale={locale} />}
                   <RecruitmentRoles>
                     {groupEntries.map(([name, group], index) => (
                       <div
                         key={index}
-                        className={index === 0 ? "mt-3" : "mt-6"}>
+                        className={index === 0 && !isOT ? "mt-3" : "mt-6"}>
                         <Page.Header tier="secondary">
                           {localizedText(
                             locale,
@@ -229,23 +278,7 @@ export default async function RecruitmentPage() {
                 />
               ) : null}
             </div>
-            <div className="sticky inset-x-4 bottom-8 z-20 mt-12 flex justify-center sm:hidden">
-              {data ? (
-                <ApplyButton
-                  href={data.link}
-                  variant="noShadow"
-                  size="lg"
-                  className="bg-grapefruit text-snow w-full max-w-[70vw]"
-                  mobile
-                  startDate={data.start_date}
-                  endDate={data.end_date}
-                  tracking={{
-                    eventName: "recruitment_apply_click",
-                    eventData: { location: "recruitment_sticky_mobile" }
-                  }}
-                />
-              ) : null}
-            </div>
+            {mobileApply}
           </div>
         </Page.Boundary>
       </Page.Background>
