@@ -363,15 +363,15 @@
     "qualifyBody": "Nej. Det finns många andra erfarenheter som kan kvalificera dig, till exempel andra arbetsmarknadsmässor, studentorganisationer eller tidigare arbetslivserfarenhet. Det viktigaste är engagemang och att du vill utveckla ditt ledarskap."
   },
   "pgDescriptionText": {
-    "heading": "Om projektgruppen",
-    "intro": "Projektgruppen är en dynamisk miljö där initiativ och innovation är standard och ingen idé är för stor. Vi växer som en startup, från omkring 15 personer i projektgruppen till 200 engagerade studenter på bara 9 månader. Den stora skalan gör att projektgruppen får värdefull erfarenhet av att hantera stora budgetar och leda stora organisationer, med ansvar som man ofta möter först många år efter examen.",
-    "areasIntro": "Även om projektgruppen inte är strikt uppdelad arbetar vi främst inom följande områden:",
-    "eventsHeading": "Event, sales och bankett",
-    "eventsBody": "Armadas kärnfokus är att skapa upplevelser som för samman studenter och näringsliv. Från event som väcker idéer och kontakter till smidiga möten mellan studenter och företagsrepresentanter på banketten är varje del utformad för att ge våra kunder en känsla av kvalitet.",
-    "premisesHeading": "Lokaler",
-    "premisesBody": "Armada är ett stort arrangemang med 20 000 mässbesök, två platser och många logistiska utmaningar. Det kräver månader av planering, en robust organisation med tydligt ledarskap och kreativa lösningar. Dessa delar säkerställer att varje del av mässan fungerar smidigt och gör starkt intryck på besökarna.",
-    "marketingHeading": "Marknadsföring, rekrytering och webb",
-    "marketingBody": "Vår mässa, våra event och vår organisation behöver stark marknadsföring för att nå rätt studenter och företag och skapa engagemang och långsiktiga relationer år efter år. Våra marknadsföringsansvariga i projektgruppen är inte bara webbutvecklare, designers och innehållsskapare, utan också skarpa strateger som håller Armadas mål i centrum."
+    "heading": "Armadas projektgrupper 2027",
+    "intro": "Projektgruppen är en dynamisk miljö där initiativ och innovation är standard och ingen idé är för stor. Vi växer som en startup, från omkring 18 personer i projektgruppen till över 200 engagerade studenter på bara 9 månader. Den stora skalan gör att projektgruppen får värdefull erfarenhet av att hantera stora budgetar och leda stora organisationer, med ansvar som man ofta möter först många år efter examen.",
+    "groupStructure": "Armada 2027 är organiserat i tre grupper som alla leds av projektledaren (PM): Business Relations & Events, Fair & Logistics och Marketing & Communication. Varje grupp har en gruppledare som kallas Head of Groups (HoG). Gruppledaren är också en av de områdesansvariga (Heads) och har uppdraget vid sidan av ansvaret för sitt eget område."
+  },
+  "pgRecruitmentRoles": {
+    "areasIntro": "Inom grupperna arbetar vi främst med följande områden:",
+    "businessRelationsAndEvents": "Armadas kärnfokus är att skapa upplevelser som för samman studenter och näringsliv. Från event som väcker idéer och kontakter till smidiga möten mellan studenter och företagsrepresentanter på banketten är varje del utformad för att ge våra kunder en känsla av kvalitet.",
+    "fairAndLogistics": "Armada är ett stort arrangemang med 20 000 mässbesök, två platser och många logistiska utmaningar. Det kräver månader av planering, en robust organisation med tydligt ledarskap och kreativa lösningar. Dessa delar säkerställer att varje del av mässan fungerar smidigt och gör starkt intryck på besökarna.",
+    "marketingAndCommunications": "Vår mässa, våra event och vår organisation behöver stark marknadsföring för att nå rätt studenter och företag och skapa engagemang och långsiktiga relationer år efter år. Våra marknadsföringsansvariga i projektgruppen är inte bara webbutvecklare, designers och innehållsskapare, utan också skarpa strateger som håller Armadas mål i centrum."
   },
   "recruitmentDescriptionText": {
     "paragraphs": {

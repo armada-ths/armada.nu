@@ -6,14 +6,15 @@ import {
 import { FAQSection } from "./FAQSection"
 
 export function HostRecruitment({ recruitment, locale }: RecruitmentViewProps) {
+  const content = recruitment?.pageContent?.content
   return (
     <StandardRecruitment
       recruitment={recruitment}
       locale={locale}
       intro={
         <>
-          <RecruitmentIntroduction locale={locale} />
-          <FAQSection />
+          <RecruitmentIntroduction locale={locale} content={content} />
+          <FAQSection items={content?.faq} />
         </>
       }
     />

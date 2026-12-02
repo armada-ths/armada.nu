@@ -393,23 +393,6 @@ export const pgFaqText = {
     qualifyBody: string
   }
 >
-export const pgDescriptionText = {
-  en: { ...dictionaries.en.pgDescriptionText },
-  sv: { ...dictionaries.sv.pgDescriptionText }
-} as unknown as Record<
-  Locale,
-  {
-    heading: string
-    intro: string
-    areasIntro: string
-    eventsHeading: string
-    eventsBody: string
-    premisesHeading: string
-    premisesBody: string
-    marketingHeading: string
-    marketingBody: string
-  }
->
 export const recruitmentDescriptionText = {
   en: { ...dictionaries.en.recruitmentDescriptionText },
   sv: { ...dictionaries.sv.recruitmentDescriptionText }

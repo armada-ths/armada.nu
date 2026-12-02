@@ -1,3 +1,4 @@
+import type { RecruitmentEditorial } from "@/components/shared/hooks/api/recruitmentEditorial"
 import { PhotoSlideCarousel } from "@/app/_components/PhotoSlideCarousel"
 import { recruitmentPageText } from "@/i18n/dictionaries"
 import type { Locale } from "@armada/shared/i18n/routing"
@@ -13,7 +14,13 @@ const constructionPhotos = [
   "/construction_pictures/Armada Construction Weekend-33.JPG"
 ]
 
-export function RecruitmentIntroduction({ locale }: { locale: Locale }) {
+export function RecruitmentIntroduction({
+  locale,
+  content
+}: {
+  locale: Locale
+  content?: RecruitmentEditorial
+}) {
   const altText = recruitmentPageText[locale].title
 
   return (
@@ -21,7 +28,7 @@ export function RecruitmentIntroduction({ locale }: { locale: Locale }) {
       <PhotoSlideCarousel
         photoSrc={constructionPhotos.map(source => ({ source, altText }))}
       />
-      <RecruitmentDescription />
+      <RecruitmentDescription content={content} />
     </>
   )
 }

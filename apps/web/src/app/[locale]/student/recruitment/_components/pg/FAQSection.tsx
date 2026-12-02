@@ -19,7 +19,7 @@ export async function FAQSection() {
 
   return (
     <div className="mt-10 w-full">
-      <Page.Header className="text-licorice mb-2 text-3xl">
+      <Page.Header className="text-melon mb-2 text-3xl">
         <LocalizedText id="fAQ" />
       </Page.Header>
       <Accordion type="single" collapsible className="space-y-3">

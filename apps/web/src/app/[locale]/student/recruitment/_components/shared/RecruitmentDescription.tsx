@@ -1,3 +1,5 @@
+import type { RecruitmentEditorial } from "@/components/shared/hooks/api/recruitmentEditorial"
+import { Page } from "@/components/shared/Page"
 import { P } from "@/app/_components/Paragraph"
 import { fetchOrganization } from "@/components/shared/hooks/api/useOrganization"
 
@@ -6,14 +8,22 @@ import { Link } from "@armada/shared/i18n/navigation"
 
 import { recruitmentDescriptionText } from "@/i18n/dictionaries"
 
-export async function RecruitmentDescription() {
+import { fillRecruitmentEmail, recruitmentCopy } from "./editorialCopy"
+import { RecruitmentMarkdown } from "./RecruitmentMarkdown"
+
+export async function RecruitmentDescription({
+  content
+}: {
+  content?: RecruitmentEditorial
+}) {
   const locale = await getRequestLocale()
   const dict = recruitmentDescriptionText[locale]
-  const organization = await fetchOrganization({
-    next: {
-      revalidate: 86400
-    }
-  })
+  const intro = recruitmentCopy(content?.intro, locale)
+  const heading = recruitmentCopy(content?.heading, locale)
+  const organization =
+    intro == null || intro.includes("{{hrEmail}}")
+      ? await fetchOrganization()
+      : []
 
   const hrHead = organization
     .flatMap(group => group.people)
@@ -22,8 +32,28 @@ export async function RecruitmentDescription() {
       return role.includes("head of human resources")
     })
 
+  if (intro != null) {
+    return (
+      <div>
+        {heading && (
+          <Page.Header tier="secondary" className="text-melon">
+            {heading}
+          </Page.Header>
+        )}
+        <RecruitmentMarkdown>
+          {fillRecruitmentEmail(intro, "hrEmail", hrHead?.email)}
+        </RecruitmentMarkdown>
+      </div>
+    )
+  }
+
   return (
     <div>
+      {heading && (
+        <Page.Header tier="secondary" className="text-melon">
+          {heading}
+        </Page.Header>
+      )}
       <P className="mt-4">{dict.paragraphs[0]}</P>
       <P className="mt-4">{dict.paragraphs[1]}</P>
       <P className="mt-4">{dict.paragraphs[2]}</P>
