@@ -8,12 +8,9 @@ const meta = {
   component: Profile,
   args: {
     profile: {
-      id: 1,
       name: "Alex Andersson",
-      role: "Project Manager",
       email: "alex@example.com",
-      picture: "/icons/armada-icon.svg",
-      linkedin_url: null
+      picture: "/icons/armada-icon.svg"
     }
   }
 } satisfies Meta<typeof Profile>
@@ -33,5 +30,19 @@ export const SwedishMobile: Story = {
       "href",
       "mailto:alex@example.com"
     )
+  }
+}
+
+export const Editorial: Story = {
+  args: {
+    role: "Project Manager 2027",
+    body: "Hi, **{{pmFirstName}}**. [Send me an email](mailto:{{pmEmail}})."
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Project Manager 2027")).toBeVisible()
+    await expect(canvas.getByText("Alex", { selector: "strong" })).toBeVisible()
+    await expect(
+      canvas.getByRole("link", { name: "Send me an email" })
+    ).toHaveAttribute("href", "mailto:alex@example.com")
   }
 }

@@ -10,22 +10,30 @@ import {
   AccordionItem,
   AccordionTrigger
 } from "@/components/ui/accordion"
-import { DateTime } from "luxon"
+import type { RecruitmentFAQItem } from "@/components/shared/hooks/api/recruitmentEditorial"
+import { EditorialFAQ } from "../shared/EditorialFAQ"
+import { formatFairDateRange } from "../shared/editorialCopy"
 
 import { hostFaqText } from "@/i18n/dictionaries"
 
 export function FAQSectionContent({
   locale,
-  fairDays
+  fairDays,
+  items
 }: {
   locale: Locale
   fairDays: readonly string[]
+  items?: RecruitmentFAQItem[] | null
 }) {
+  if (items != null)
+    return <EditorialFAQ items={items} locale={locale} fairDays={fairDays} />
+
   const dict = hostFaqText[locale]
+  const range = formatFairDateRange(fairDays, locale)
 
   return (
     <div className="mt-10 w-full">
-      <Page.Header className="text-licorice mb-2 text-3xl">
+      <Page.Header className="text-melon mb-2 text-3xl">
         <LocalizedText id="fAQ" />
       </Page.Header>
       <Accordion type="single" collapsible className="space-y-3">
@@ -51,16 +59,10 @@ export function FAQSectionContent({
               </li>
               <li>
                 <strong>
-                  {uiText(locale, "fairDaysLabel", {
-                    dates:
-                      DateTime.fromISO(fairDays[0])
-                        .setLocale(locale)
-                        .toFormat("d") +
-                      "–" +
-                      DateTime.fromISO(fairDays[fairDays.length - 1])
-                        .setLocale(locale)
-                        .toFormat("d MMM")
-                  })}
+                  {uiText(locale, "fairDaysLabel", { dates: range }).replace(
+                    " ()",
+                    ""
+                  )}
                 </strong>{" "}
                 {dict.fairDaysBody}
               </li>

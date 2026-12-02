@@ -56,3 +56,42 @@ export const SwedishMobile: Story = {
   args: { locale: "sv" },
   globals: { locale: "sv", viewport: { value: "mobile", isRotated: false } }
 }
+
+export const EditorialWithFairDates: Story = {
+  args: {
+    locale: "sv",
+    fairDays: ["2027-11-17", "2027-11-18"],
+    items: [
+      {
+        id: "fair",
+        question: { en: "When is the fair?", sv: "När är mässan?" },
+        answer: {
+          en: "**Fair days ({{fairDates}}):** Join us.",
+          sv: "**Mässdagar ({{fairDates}}):** Var med."
+        }
+      }
+    ]
+  },
+  globals: { locale: "sv" },
+  play: async ({ canvas }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "När är mässan?" })
+    )
+    await expect(canvas.getByText("Mässdagar (17–18 nov.):")).toBeVisible()
+    await expect(canvas.getByText("Var med.", { exact: false })).toBeVisible()
+  }
+}
+
+export const EditorialWithoutFairDates: Story = {
+  args: { ...EditorialWithFairDates.args, fairDays: [] },
+  globals: { locale: "sv" },
+  play: async ({ canvas }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "När är mässan?" })
+    )
+    await expect(canvas.getByText("Mässdagar:")).toBeVisible()
+    await expect(
+      canvas.queryByText("{{fairDates}}", { exact: false })
+    ).not.toBeInTheDocument()
+  }
+}

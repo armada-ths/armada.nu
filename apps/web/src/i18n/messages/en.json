@@ -363,15 +363,15 @@
     "qualifyBody": "No. There are a lot of other experiences that can qualify you as well, such as being part of other career fairs, student organizations or previous work experience etc. The most important thing is commitment and that you want to work on your leadership skills."
   },
   "pgDescriptionText": {
-    "heading": "About PG",
-    "intro": "The project group is a dynamic environment where initiative and innovation is the standard and no idea is too big. We grow like a start-up, from about 15 PG's to 200 engaged students in just 9 months. Our huge scale allows the PG to gain valuable experience handling substantial budgets and leading large organizations, giving them responsibilities they would normally only encounter many years after graduating.",
-    "areasIntro": "While there's no strict organisation of the project group, the general areas that we work with are:",
-    "eventsHeading": "Events, sales & banquet",
-    "eventsBody": "Armada's core focus is creating experiences that bring students and industry together. From events that spark ideas and connections, to seamless interactions between students and company representatives at the banquet, every aspect is designed to deliver a feeling of quality for our customers.",
-    "premisesHeading": "Premises",
-    "premisesBody": "Armada is a huge apparatus with 20 000 fair visits, two locations and a lot of logistical challenges. This requires months of planning, a robust organisation with incisive leadership and creative solutions. These elements ensure that every part of the fair runs seamlessly and has an impressive impact on visitors.",
-    "marketingHeading": "Marketing, recruitment & web",
-    "marketingBody": "Our fair, events and organisation needs strong marketing to reach the right students and companies, securing both engagement and lasting relationships year after year. Our marketing PG's are not just web developers, designers and content creators, they are also sharp strategists keeping Armada's goals at the center of everything they do."
+    "heading": "Armada 2027 Project Groups",
+    "intro": "The project group is a dynamic environment where initiative and innovation are the standard and no idea is too big. We grow like a start-up, from about 18 PGs to over 200 engaged students in just 9 months. Our huge scale allows the PG to gain valuable experience handling substantial budgets and leading large organisations, giving them responsibilities they would normally only encounter many years after graduating.",
+    "groupStructure": "Armada 2027 is organised into three groups, all led by the Project Manager (PM): Business Relations & Events, Fair & Logistics, and Marketing & Communication. Each group has a Group Lead, called Head of Groups (HoG). The HoG is also one of the Heads and holds this role in addition to running their own area."
+  },
+  "pgRecruitmentRoles": {
+    "areasIntro": "Within the groups, the general areas that we work with are:",
+    "businessRelationsAndEvents": "Armada's core focus is creating experiences that bring students and industry together. From events that spark ideas and connections, to seamless interactions between students and company representatives at the banquet, every aspect is designed to deliver a feeling of quality for our customers.",
+    "fairAndLogistics": "Armada is a huge apparatus with 20 000 fair visits, two locations and a lot of logistical challenges. This requires months of planning, a robust organisation with incisive leadership and creative solutions. These elements ensure that every part of the fair runs seamlessly and has an impressive impact on visitors.",
+    "marketingAndCommunications": "Our fair, events and organisation needs strong marketing to reach the right students and companies, securing both engagement and lasting relationships year after year. Our marketing PG's are not just web developers, designers and content creators, they are also sharp strategists keeping Armada's goals at the center of everything they do."
   },
   "recruitmentDescriptionText": {
     "paragraphs": {

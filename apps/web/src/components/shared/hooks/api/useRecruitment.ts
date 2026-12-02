@@ -1,6 +1,11 @@
 import { env } from "@/env"
 import { useQuery } from "@tanstack/react-query"
 
+import type {
+  RecruitmentCopy,
+  RecruitmentPageContent
+} from "./recruitmentEditorial"
+
 export interface RecruitmentGroup {
   name: string
   nameSv?: string | null
@@ -18,6 +23,8 @@ export interface Recruitment {
   start_date: string
   end_date: string
   groupNamesSv?: Record<string, string>
+  groupDescriptions?: Record<string, RecruitmentCopy>
+  pageContent?: RecruitmentPageContent
   groups: Record<string, RecruitmentGroup[]>
 }
 
@@ -26,7 +33,11 @@ export async function fetchRecruitment(
 ): Promise<Recruitment | null> {
   const res = await fetch(`${env.NEXT_PUBLIC_API_URL}/api/v1/recruitment`, {
     ...options,
-    next: { revalidate: 86400, tags: ["recruitment"], ...options?.next }
+    next: {
+      revalidate: 86400,
+      tags: ["recruitment", "organization"],
+      ...options?.next
+    }
   })
 
   if (!res.ok) {
