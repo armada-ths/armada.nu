@@ -1,12 +1,18 @@
 import { features, getSignupUrl } from "@/components/shared/feature"
+import { fetchDates } from "@/components/shared/hooks/api/useDates"
 import { NavigationMenuClient } from "@/components/shared/NavigationMenuClient"
 
 export async function NavigationMenu() {
-  const [signupUrl, flags] = await Promise.all([getSignupUrl(), features()])
+  const [signupUrl, flags, dates] = await Promise.all([
+    getSignupUrl(),
+    features(),
+    fetchDates().catch(() => null)
+  ])
 
   return (
     <NavigationMenuClient
       signupUrl={signupUrl}
+      fairStartDate={dates?.fair.days[0] ?? null}
       exhibitorPackagesEnabled={flags.EXHIBITOR_PACKAGES}
       exhibitorEventsEnabled={flags.EXHIBITOR_EVENTS}
       eventsEnabled={flags.EVENT_PAGE}

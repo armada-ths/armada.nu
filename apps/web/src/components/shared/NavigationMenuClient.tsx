@@ -28,6 +28,7 @@ import { translations } from "@/i18n/dictionaries"
 
 interface NavigationMenuClientProps {
   signupUrl: string
+  fairStartDate: string | null
   exhibitorPackagesEnabled: boolean
   exhibitorEventsEnabled: boolean
   eventsEnabled: boolean
@@ -65,6 +66,7 @@ const applyComingSoonDescriptions = (
 
 export function NavigationMenuClient({
   signupUrl,
+  fairStartDate,
   exhibitorPackagesEnabled,
   exhibitorEventsEnabled,
   eventsEnabled,
@@ -86,6 +88,14 @@ export function NavigationMenuClient({
   const locale = normalizeLocale(useLocale())
   const dict = translations[locale]
   const descriptions = dict.navDescriptions
+
+  const zone = "Europe/Stockholm"
+  const now = DateTime.now().setZone(zone)
+  const fairStart = fairStartDate
+    ? DateTime.fromISO(fairStartDate, { zone }).startOf("day")
+    : null
+  const recruitmentYear =
+    fairStart?.year === now.year && now >= fairStart ? now.year + 1 : now.year
 
   const companyLinks: MenuItem[] = [
     {
@@ -161,7 +171,7 @@ export function NavigationMenuClient({
         {
           title: dict.recruitment,
           url: "/student/recruitment",
-          description: `${descriptions.recruitment} ${DateTime.now().year}`,
+          description: `${descriptions.recruitment} ${recruitmentYear}`,
           icon: <BriefcaseIcon className="size-5 shrink-0" />,
           tracking: {
             eventName: "student_signup_click",

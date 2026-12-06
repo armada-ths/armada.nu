@@ -6,7 +6,8 @@ import { expect, waitFor, within } from "storybook/test"
 import { COMING_SOON_TEXT } from "./ComingSoonPage"
 import { NavigationMenuClient } from "./NavigationMenuClient"
 
-const currentYear = DateTime.now().year
+const today = DateTime.now().setZone("Europe/Stockholm")
+const currentYear = today.year
 
 const meta = {
   title: "Shared/NavigationMenu",
@@ -17,6 +18,7 @@ const meta = {
   tags: ["autodocs"],
   args: {
     signupUrl: "https://app.eventro.se/register/armada",
+    fairStartDate: today.plus({ days: 1 }).toISODate(),
     exhibitorPackagesEnabled: true,
     exhibitorEventsEnabled: true,
     eventsEnabled: true,
@@ -94,6 +96,20 @@ export const AllSectionsEnabled: Story = {
     await expect(
       canvas.getByRole("link", { name: /^Exhibitors/ })
     ).toBeVisible()
+  }
+}
+
+export const RecruitmentFromFairDay: Story = {
+  globals: { locale: "sv" },
+  args: { fairStartDate: today.toISODate() },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "För studenter" }))
+
+    await expect(
+      canvas.getByText(
+        `Gå med i Armada. Se vilka roller som är öppna ${currentYear + 1}`
+      )
+    ).toBeInTheDocument()
   }
 }
 
