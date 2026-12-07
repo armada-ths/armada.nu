@@ -11,10 +11,7 @@ import { HighlightCard } from "@/components/highlight-card"
 import { getExhibitorPlacement } from "@/components/map/maps"
 import { features } from "@/components/shared/feature"
 import { fetchBlogPosts } from "@/components/shared/hooks/api/useBlogPosts"
-import {
-  fetchDates,
-  isExhibitorSignupOpen
-} from "@/components/shared/hooks/api/useDates"
+import { fetchDates } from "@/components/shared/hooks/api/useDates"
 import { fetchEvents } from "@/components/shared/hooks/api/useEvents"
 import { fetchExhibitors } from "@/components/shared/hooks/api/useExhibitors"
 import { fetchHighlightCards } from "@/components/shared/hooks/api/useHighlightCards"
@@ -35,6 +32,13 @@ import Image from "next/image"
 import { Link } from "@armada/shared/i18n/navigation"
 
 import { getUpcomingEvents } from "./student/events/_data/events"
+
+type HomeButton = {
+  audience: "students" | "exhibitors" | "general"
+  text: string
+  url: string
+  eventName: string
+}
 
 export async function generateMetadata() {
   return localeAlternates("/")
@@ -87,44 +91,7 @@ export default async function HomePage() {
       return logo ? [logo] : []
     })
 
-  const exhibitorSignupEnabled = isExhibitorSignupOpen(dates)
-  const signupUrl = exhibitorSignupEnabled
-    ? "https://app.eventro.se/register/armada"
-    : "/exhibitor/signup"
   const highlightCard = highlightCards.length > 0 ? highlightCards[0] : null
-
-  const recruitmentButton = {
-    text: sharedDict.joinArmada,
-    url: "/student/recruitment",
-    eventName: "student_signup_click"
-  }
-  const exhibitorsButton = {
-    text: staticT("exploreExhibitors"),
-    url: "/student/exhibitors",
-    eventName: "student_exhibitors_click"
-  }
-  const eventsButton = {
-    text: staticT("browseOurEvents"),
-    url: "/student/events",
-    eventName: "student_events_click"
-  }
-  const blogButton = {
-    text: staticT("readOurBlog"),
-    url: "/blog",
-    eventName: "blog_click"
-  }
-  const teamButton = {
-    text: staticT("meetTheTeam"),
-    url: "/about/team",
-    eventName: "team_click"
-  }
-
-  const [firstStudentButton, secondStudentButton] = recruitmentOpen
-    ? [recruitmentButton, teamButton]
-    : [eventsButton, blogButton]
-  const studentButtons = flags.EXHIBITOR_PAGE
-    ? { primary: exhibitorsButton, secondary: firstStudentButton }
-    : { primary: firstStudentButton, secondary: secondStudentButton }
 
   const hasSignupDates =
     dates != null &&
@@ -141,65 +108,97 @@ export default async function HomePage() {
       ...dates.fair.days.slice(0, 2)
     ].every(day => DateTime.fromISO(day).isValid)
   // Candidates are listed in priority order, with individual posts last.
-  const [primaryHeroButton, secondaryHeroButton] = [
-    recruitmentOpen && recruitmentButton,
+  const buttonCandidates: (HomeButton | false)[] = [
+    recruitmentOpen && {
+      audience: "students",
+      text: sharedDict.joinArmada,
+      url: "/student/recruitment",
+      eventName: "student_signup_click"
+    },
     flags.EXHIBITOR_PAGE &&
       isBeforeOrDuringFair &&
-      exhibitors.length > 0 &&
-      exhibitorsButton,
+      exhibitors.length > 0 && {
+        audience: "students",
+        text: staticT("exploreExhibitors"),
+        url: "/student/exhibitors",
+        eventName: "student_exhibitors_click"
+      },
     flags.EVENT_PAGE &&
-      getUpcomingEvents(events, Math.floor(now.toSeconds())).length > 0 &&
-      eventsButton,
-    flags.ARMADA_BLOG_PAGE && posts.length > 0 && blogButton,
+      getUpcomingEvents(events, Math.floor(now.toSeconds())).length > 0 && {
+        audience: "students",
+        text: staticT("browseOurEvents"),
+        url: "/student/events",
+        eventName: "student_events_click"
+      },
+    flags.ARMADA_BLOG_PAGE &&
+      posts.length > 0 && {
+        audience: "students",
+        text: staticT("readOurBlog"),
+        url: "/blog",
+        eventName: "blog_click"
+      },
     flags.MAP_PAGE &&
       isBeforeOrDuringFair &&
       exhibitors.some(getExhibitorPlacement) && {
+        audience: "students",
         text: sharedDict.map,
         url: "/student/map",
         eventName: "student_map_click"
       },
     flags.ABOUT_TEAM_PAGE &&
-      organization.some(group => group.people.length > 0) &&
-      teamButton,
+      organization.some(group => group.people.length > 0) && {
+        audience: "students",
+        text: staticT("meetTheTeam"),
+        url: "/about/team",
+        eventName: "team_click"
+      },
     flags.ABOUT_PAGE && {
+      audience: "general",
       text: sharedDict.aboutArmada,
       url: "/about",
       eventName: "about_click"
     },
     flags.AT_FAIR_PAGE && {
+      audience: "students",
       text: sharedDict.atTheFair,
       url: "/student/at-the-fair",
       eventName: "student_at_fair_click"
     },
     flags.ARMADA_TIMELINE_PAGE &&
       timelineEntries.length > 0 && {
+        audience: "general",
         text: staticT("theHistoryOfArmada"),
         url: "/about/history",
         eventName: "history_click"
       },
     flags.EXHIBITOR_MAIN_PAGE && {
+      audience: "exhibitors",
       text: sharedDict.whyArmada,
       url: "/exhibitor",
       eventName: "exhibitor_main_click"
     },
     flags.EXHIBITOR_SIGNUP_PAGE &&
       hasSignupDates && {
+        audience: "exhibitors",
         text: sharedDict.registration,
         url: "/exhibitor/signup",
         eventName: "exhibitor_signup_click"
       },
     flags.EXHIBITOR_PACKAGES && {
+      audience: "exhibitors",
       text: sharedDict.kits,
       url: "/exhibitor/packages",
       eventName: "exhibitor_packages_click"
     },
     flags.EXHIBITOR_EVENTS && {
+      audience: "exhibitors",
       text: staticT("exhibitorEvents"),
       url: "/exhibitor/events",
       eventName: "exhibitor_events_click"
     },
     flags.EXHIBITOR_TIMELINE_PAGE &&
       hasExhibitorTimeline && {
+        audience: "exhibitors",
         text: sharedDict.timeline,
         url: "/exhibitor/timeline",
         eventName: "exhibitor_timeline_click"
@@ -207,12 +206,14 @@ export default async function HomePage() {
     ...posts
       .toSorted((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
       .map(post => ({
+        audience: "students" as const,
         text: localizedText(locale, post.title, post.titleSv),
         url: `/blog/${post.id}`,
         eventName: "blog_post_click"
       }))
   ]
-    .filter(button => button !== false)
+  const availableButtons = buttonCandidates.filter(button => button !== false)
+  const [primaryHeroButton, secondaryHeroButton] = availableButtons
     .slice(0, 2)
     .map(({ text, url, eventName }, index) => ({
       text,
@@ -222,6 +223,25 @@ export default async function HomePage() {
         eventData: { location: index === 0 ? "hero_primary" : "hero_secondary" }
       }
     }))
+  const audienceCards = [
+    {
+      audience: "exhibitors",
+      title: sharedDict.forExhibitors,
+      trackingLocation: "exhibitor_landing_card"
+    },
+    {
+      audience: "students",
+      title: sharedDict.forStudents,
+      trackingLocation: "for_students_card"
+    }
+  ]
+    .map(card => ({
+      ...card,
+      buttons: availableButtons
+        .filter(button => button.audience === card.audience)
+        .slice(0, 2)
+    }))
+    .filter(card => card.buttons.length > 0)
 
   return (
     <>
@@ -382,70 +402,44 @@ export default async function HomePage() {
           </Page.Header>
           <P>{pageDict.newStudentsBody}</P>
 
-          {/* Links */}
-          <div className="my-6 grid justify-items-center gap-6 text-center lg:grid-cols-2 lg:items-stretch lg:gap-8">
-            {/* Card 1 */}
-            <Card className="bg-melon/90! flex h-full w-full flex-col items-center rounded-md p-6 md:p-8">
-              <h2 className="font-bebas-neue text-2xl font-medium md:text-3xl">
-                {sharedDict.forExhibitors}
-              </h2>
-              <div className="flex flex-wrap justify-center gap-3">
-                {exhibitorSignupEnabled ? (
-                  <Button asChild className="bg-grapefruit text-snow">
-                    <TrackedLink
-                      href={signupUrl}
-                      tracking={{
-                        eventName: "exhibitor_signup_click",
-                        eventData: { location: "exhibitor_landing_card" }
-                      }}>
-                      {pageDict.exhibitorSignup}
-                    </TrackedLink>
-                  </Button>
-                ) : (
-                  <Button asChild className="bg-grapefruit text-snow">
-                    <Link href={"/exhibitor"}>{sharedDict.whyArmada}</Link>
-                  </Button>
-                )}
-                {flags.EXHIBITOR_PACKAGES && (
-                  <Button asChild variant="neutral">
-                    <Link href={"/exhibitor/packages"}>{sharedDict.kits}</Link>
-                  </Button>
-                )}
-              </div>
-            </Card>
-
-            {/* Card 2 */}
-            <Card className="bg-melon/90! flex h-full w-full flex-col items-center rounded-md p-6 md:p-8">
-              <h2 className="font-bebas-neue text-2xl font-medium md:text-3xl">
-                {sharedDict.forStudents}
-              </h2>
-              <div className="flex flex-wrap justify-center gap-3">
-                {Object.entries(studentButtons).map(([position, button]) => (
-                  <Button
-                    key={position}
-                    asChild
-                    variant={position === "primary" ? "default" : "neutral"}
-                    className={
-                      position === "primary"
-                        ? "bg-grapefruit text-snow"
-                        : undefined
-                    }>
-                    <TrackedLink
-                      href={button.url}
-                      tracking={{
-                        eventName: button.eventName,
-                        eventData: {
-                          location: "for_students_card",
-                          button: position
-                        }
-                      }}>
-                      {button.text}
-                    </TrackedLink>
-                  </Button>
-                ))}
-              </div>
-            </Card>
-          </div>
+          {audienceCards.length > 0 && (
+            <div className="my-6 grid justify-items-center gap-6 text-center lg:grid-cols-2 lg:items-stretch lg:gap-8">
+              {audienceCards.map(
+                ({ audience, title, trackingLocation, buttons }) => (
+                  <Card
+                    key={audience}
+                    className="bg-melon/90! flex h-full w-full flex-col items-center rounded-md p-6 md:p-8">
+                    <h2 className="font-bebas-neue text-2xl font-medium md:text-3xl">
+                      {title}
+                    </h2>
+                    <div className="flex flex-wrap justify-center gap-3">
+                      {buttons.map((button, index) => (
+                        <Button
+                          key={button.url}
+                          asChild
+                          variant={index === 0 ? "default" : "neutral"}
+                          className={
+                            index === 0 ? "bg-grapefruit text-snow" : undefined
+                          }>
+                          <TrackedLink
+                            href={button.url}
+                            tracking={{
+                              eventName: button.eventName,
+                              eventData: {
+                                location: trackingLocation,
+                                button: index === 0 ? "primary" : "secondary"
+                              }
+                            }}>
+                            {button.text}
+                          </TrackedLink>
+                        </Button>
+                      ))}
+                    </div>
+                  </Card>
+                )
+              )}
+            </div>
+          )}
         </Page.Boundary>
         <Sponsors />
       </Page.Background>
