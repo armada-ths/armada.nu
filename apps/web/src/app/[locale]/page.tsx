@@ -8,14 +8,19 @@ import RollingBannerSilver from "@/app/_components/RollingBannerSilver"
 import Sponsors from "@/app/_components/Sponsors"
 import { Hero1 } from "@/components/hero7"
 import { HighlightCard } from "@/components/highlight-card"
-import { feature } from "@/components/shared/feature"
+import { getExhibitorPlacement } from "@/components/map/maps"
+import { features } from "@/components/shared/feature"
+import { fetchBlogPosts } from "@/components/shared/hooks/api/useBlogPosts"
 import {
   fetchDates,
   isExhibitorSignupOpen
 } from "@/components/shared/hooks/api/useDates"
+import { fetchEvents } from "@/components/shared/hooks/api/useEvents"
 import { fetchExhibitors } from "@/components/shared/hooks/api/useExhibitors"
 import { fetchHighlightCards } from "@/components/shared/hooks/api/useHighlightCards"
+import { fetchOrganization } from "@/components/shared/hooks/api/useOrganization"
 import { fetchRecruitment } from "@/components/shared/hooks/api/useRecruitment"
+import { fetchTimelineEntries } from "@/components/shared/hooks/api/useTimelineEntries"
 import { NavigationMenu } from "@/components/shared/NavigationMenu"
 import { Page } from "@/components/shared/Page"
 import { TrackedLink } from "@/components/shared/TrackedLink"
@@ -29,53 +34,58 @@ import { DateTime } from "luxon"
 import Image from "next/image"
 import { Link } from "@armada/shared/i18n/navigation"
 
+import { getUpcomingEvents } from "./student/events/_data/events"
+
 export async function generateMetadata() {
   return localeAlternates("/")
 }
 
 export default async function HomePage() {
-  const staticT = await getTranslations("Static")
-
-  const locale = await getRequestLocale()
+  const [staticT, locale, flags, dates, highlightCards, recruitment] =
+    await Promise.all([
+      getTranslations("Static"),
+      getRequestLocale(),
+      features(),
+      fetchDates().catch(() => null),
+      fetchHighlightCards(),
+      fetchRecruitment().catch(() => null)
+    ])
   const pageDict = pageTranslations[locale].home
   const sharedDict = translations[locale]
 
-  const [
-    dates,
-    exhibitorPackagesEnabled,
-    highlightCards,
-    recruitment,
-    exhibitorPageEnabled,
-    studentRecruitmentEnabled,
-    exhibitors
-  ] = await Promise.all([
-    fetchDates(),
-    feature("EXHIBITOR_PACKAGES"),
-    fetchHighlightCards(),
-    fetchRecruitment({ next: { revalidate: 86400 } }),
-    feature("EXHIBITOR_PAGE"),
-    feature("STUDENT_RECRUITMENT_PAGE"),
-    feature("EXHIBITOR_PAGE").then(enabled =>
-      enabled ? fetchExhibitors() : []
-    )
-  ])
+  const now = DateTime.now()
+  const isBeforeOrDuringFair =
+    dates?.fair.days.some(
+      day =>
+        now <= DateTime.fromISO(day, { zone: "Europe/Stockholm" }).endOf("day")
+    ) ?? false
+  const recruitmentOpen =
+    flags.STUDENT_RECRUITMENT_PAGE &&
+    recruitment != null &&
+    DateTime.fromISO(recruitment.start_date) <= now &&
+    DateTime.fromISO(recruitment.end_date) >= now
 
-  const goldExhibitors = exhibitors.filter(
+  const [exhibitors, events, posts, organization, timelineEntries] =
+    await Promise.all([
+      flags.EXHIBITOR_PAGE || (flags.MAP_PAGE && isBeforeOrDuringFair)
+        ? fetchExhibitors().catch(() => [])
+        : [],
+      flags.EVENT_PAGE ? fetchEvents().catch(() => []) : [],
+      flags.ARMADA_BLOG_PAGE ? fetchBlogPosts().catch(() => []) : [],
+      flags.ABOUT_TEAM_PAGE ? fetchOrganization().catch(() => []) : [],
+      flags.ARMADA_TIMELINE_PAGE ? fetchTimelineEntries().catch(() => []) : []
+    ])
+
+  const sponsorExhibitors = flags.EXHIBITOR_PAGE ? exhibitors : []
+  const goldExhibitors = sponsorExhibitors.filter(
     exhibitor => exhibitor.tier === "Gold"
   )
-  const silverLogos = exhibitors
+  const silverLogos = sponsorExhibitors
     .filter(exhibitor => exhibitor.tier === "Silver")
     .flatMap(exhibitor => {
       const logo = exhibitor.logoThumbnail ?? exhibitor.logoFreesize
       return logo ? [logo] : []
     })
-
-  const now = DateTime.now()
-  const recruitmentOpen =
-    studentRecruitmentEnabled &&
-    recruitment != null &&
-    DateTime.fromISO(recruitment.start_date) <= now &&
-    DateTime.fromISO(recruitment.end_date) >= now
 
   const exhibitorSignupEnabled = isExhibitorSignupOpen(dates)
   const signupUrl = exhibitorSignupEnabled
@@ -83,63 +93,135 @@ export default async function HomePage() {
     : "/exhibitor/signup"
   const highlightCard = highlightCards.length > 0 ? highlightCards[0] : null
 
-  const fallbackHeroButtons = recruitmentOpen
-    ? {
-        primary: {
-          text: sharedDict.joinArmada,
-          url: "/student/recruitment",
-          tracking: {
-            eventName: "student_signup_click",
-            eventData: { location: "hero_primary" }
-          }
-        },
-        secondary: {
-          text: staticT("meetTheTeam"),
-          url: "/about/team",
-          tracking: {
-            eventName: "team_click",
-            eventData: { location: "hero_secondary" }
-          }
-        }
-      }
-    : {
-        primary: {
-          text: staticT("browseOurEvents"),
-          url: "/student/events",
-          tracking: {
-            eventName: "student_events_click",
-            eventData: { location: "hero_primary" }
-          }
-        },
-        secondary: {
-          text: staticT("readOurBlog"),
-          url: "/blog",
-          tracking: {
-            eventName: "blog_click",
-            eventData: { location: "hero_secondary" }
-          }
-        }
-      }
+  const recruitmentButton = {
+    text: sharedDict.joinArmada,
+    url: "/student/recruitment",
+    eventName: "student_signup_click"
+  }
+  const exhibitorsButton = {
+    text: staticT("exploreExhibitors"),
+    url: "/student/exhibitors",
+    eventName: "student_exhibitors_click"
+  }
+  const eventsButton = {
+    text: staticT("browseOurEvents"),
+    url: "/student/events",
+    eventName: "student_events_click"
+  }
+  const blogButton = {
+    text: staticT("readOurBlog"),
+    url: "/blog",
+    eventName: "blog_click"
+  }
+  const teamButton = {
+    text: staticT("meetTheTeam"),
+    url: "/about/team",
+    eventName: "team_click"
+  }
 
-  const heroButtons = exhibitorPageEnabled
-    ? {
-        primary: {
-          text: staticT("exploreExhibitors"),
-          url: "/student/exhibitors",
-          tracking: {
-            eventName: "student_exhibitors_click",
-            eventData: { location: "hero_primary" }
-          }
-        },
-        secondary: {
-          ...fallbackHeroButtons.primary,
-          tracking: {
-            ...fallbackHeroButtons.primary.tracking,
-            eventData: { location: "hero_secondary" }
-          }
-        }
+  const [firstStudentButton, secondStudentButton] = recruitmentOpen
+    ? [recruitmentButton, teamButton]
+    : [eventsButton, blogButton]
+  const studentButtons = flags.EXHIBITOR_PAGE
+    ? { primary: exhibitorsButton, secondary: firstStudentButton }
+    : { primary: firstStudentButton, secondary: secondStudentButton }
+
+  const hasSignupDates =
+    dates != null &&
+    [dates.ir.start, dates.ir.end, dates.fr.start, dates.fr.end].every(
+      day => DateTime.fromISO(day).isValid
+    )
+  const hasExhibitorTimeline =
+    dates != null &&
+    hasSignupDates &&
+    dates.fair.days.length >= 2 &&
+    [
+      dates.ir.acceptance,
+      dates.events.start,
+      ...dates.fair.days.slice(0, 2)
+    ].every(day => DateTime.fromISO(day).isValid)
+  // Candidates are listed in priority order, with individual posts last.
+  const [primaryHeroButton, secondaryHeroButton] = [
+    recruitmentOpen && recruitmentButton,
+    flags.EXHIBITOR_PAGE &&
+      isBeforeOrDuringFair &&
+      exhibitors.length > 0 &&
+      exhibitorsButton,
+    flags.EVENT_PAGE &&
+      getUpcomingEvents(events, Math.floor(now.toSeconds())).length > 0 &&
+      eventsButton,
+    flags.ARMADA_BLOG_PAGE && posts.length > 0 && blogButton,
+    flags.MAP_PAGE &&
+      isBeforeOrDuringFair &&
+      exhibitors.some(getExhibitorPlacement) && {
+        text: sharedDict.map,
+        url: "/student/map",
+        eventName: "student_map_click"
+      },
+    flags.ABOUT_TEAM_PAGE &&
+      organization.some(group => group.people.length > 0) &&
+      teamButton,
+    flags.ABOUT_PAGE && {
+      text: sharedDict.aboutArmada,
+      url: "/about",
+      eventName: "about_click"
+    },
+    flags.AT_FAIR_PAGE && {
+      text: sharedDict.atTheFair,
+      url: "/student/at-the-fair",
+      eventName: "student_at_fair_click"
+    },
+    flags.ARMADA_TIMELINE_PAGE &&
+      timelineEntries.length > 0 && {
+        text: staticT("theHistoryOfArmada"),
+        url: "/about/history",
+        eventName: "history_click"
+      },
+    flags.EXHIBITOR_MAIN_PAGE && {
+      text: sharedDict.whyArmada,
+      url: "/exhibitor",
+      eventName: "exhibitor_main_click"
+    },
+    flags.EXHIBITOR_SIGNUP_PAGE &&
+      hasSignupDates && {
+        text: sharedDict.registration,
+        url: "/exhibitor/signup",
+        eventName: "exhibitor_signup_click"
+      },
+    flags.EXHIBITOR_PACKAGES && {
+      text: sharedDict.kits,
+      url: "/exhibitor/packages",
+      eventName: "exhibitor_packages_click"
+    },
+    flags.EXHIBITOR_EVENTS && {
+      text: staticT("exhibitorEvents"),
+      url: "/exhibitor/events",
+      eventName: "exhibitor_events_click"
+    },
+    flags.EXHIBITOR_TIMELINE_PAGE &&
+      hasExhibitorTimeline && {
+        text: sharedDict.timeline,
+        url: "/exhibitor/timeline",
+        eventName: "exhibitor_timeline_click"
+      },
+    ...posts
+      .toSorted((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+      .map(post => ({
+        text: localizedText(locale, post.title, post.titleSv),
+        url: `/blog/${post.id}`,
+        eventName: "blog_post_click"
+      }))
+  ]
+    .filter(button => button !== false)
+    .slice(0, 2)
+    .map(({ text, url, eventName }, index) => ({
+      text,
+      url,
+      tracking: {
+        eventName,
+        eventData: { location: index === 0 ? "hero_primary" : "hero_secondary" }
       }
-    : fallbackHeroButtons
+    }))
 
   return (
     <>
@@ -213,7 +295,10 @@ export default async function HomePage() {
                 />
               ) : undefined
             }
-            buttons={heroButtons}
+            buttons={{
+              primary: primaryHeroButton,
+              secondary: secondaryHeroButton
+            }}
           />
         </Page.Boundary>
         <Page.Boundary className="pt-12 pb-6">
@@ -321,7 +406,7 @@ export default async function HomePage() {
                     <Link href={"/exhibitor"}>{sharedDict.whyArmada}</Link>
                   </Button>
                 )}
-                {exhibitorPackagesEnabled && (
+                {flags.EXHIBITOR_PACKAGES && (
                   <Button asChild variant="neutral">
                     <Link href={"/exhibitor/packages"}>{sharedDict.kits}</Link>
                   </Button>
@@ -335,7 +420,7 @@ export default async function HomePage() {
                 {sharedDict.forStudents}
               </h2>
               <div className="flex flex-wrap justify-center gap-3">
-                {Object.entries(heroButtons).map(([position, button]) => (
+                {Object.entries(studentButtons).map(([position, button]) => (
                   <Button
                     key={position}
                     asChild
@@ -348,7 +433,7 @@ export default async function HomePage() {
                     <TrackedLink
                       href={button.url}
                       tracking={{
-                        ...button.tracking,
+                        eventName: button.eventName,
                         eventData: {
                           location: "for_students_card",
                           button: position
