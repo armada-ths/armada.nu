@@ -220,19 +220,23 @@ export const FlexibleDescriptionSpace: Story = {
 
 export const ExpandedPausesAutoplay: Story = {
   args: IndependentExpansion.args,
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     const firstSlide = await canvas.findByRole("button", {
       name: "Go to slide 1"
     })
     await userEvent.click(
-      canvas.getAllByRole("button", { name: "Read more" })[0]
+      (await canvas.findAllByRole("button", { name: "Read more" }))[0]
     )
     await expect(
-      canvas.getByRole("button", { name: "Play slideshow" })
+      await canvas.findByRole("button", { name: "Play slideshow" })
     ).toBeEnabled()
     // Move focus and pointer outside the carousel so hover/focus cannot pause it.
     await userEvent.click(
       canvas.getByRole("heading", { name: "Gold Exhibitors" })
+    )
+    await expect(canvasElement.querySelector("[aria-live]")).toHaveAttribute(
+      "aria-live",
+      "polite"
     )
     await new Promise(resolve => setTimeout(resolve, 6500))
     await expect(firstSlide).toHaveAttribute("aria-current", "true")
