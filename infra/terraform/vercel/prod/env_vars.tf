@@ -2,7 +2,7 @@
 # Import blocks bring existing variables under Terraform management.
 # Import ID format: {team_id}/{project_id}/{env_var_id}
 #
-# Values are intentionally NOT managed by Terraform. They are set and rotated
+# Except for the public Web preview CMS URLs below, values are set and rotated
 # directly in the Vercel dashboard (or via the Vercel CLI). The `value = ""`
 # placeholder satisfies the provider schema, and `lifecycle { ignore_changes =
 # [value] }` preserves values set in Vercel during updates. New or recreated
@@ -50,6 +50,29 @@ resource "vercel_project_environment_variable" "apps" {
   lifecycle {
     ignore_changes = [value]
   }
+}
+
+# Project variables take precedence over the shared CMS URL for Web previews.
+resource "vercel_project_environment_variable" "web_staging_cms" {
+  project_id = vercel_project.apps["web"].id
+  team_id    = var.vercel_team_id
+  key        = "NEXT_PUBLIC_API_URL"
+  value      = "https://staging.cms.armada.nu"
+  target     = ["preview"]
+  git_branch = "staging"
+  sensitive  = false
+}
+
+resource "vercel_project_environment_variable" "web_preview_cms" {
+  project_id = vercel_project.apps["web"].id
+  team_id    = var.vercel_team_id
+  key        = "NEXT_PUBLIC_API_URL"
+  value      = "https://cms.armada.nu"
+  target     = ["preview"]
+  sensitive  = false
+
+  # Install the branch override before changing the default for Web previews.
+  depends_on = [vercel_project_environment_variable.web_staging_cms]
 }
 
 locals {
