@@ -24,7 +24,7 @@ and must never be added to the Vercel state.
 - All three projects' production, staging and default vercel.app domain assignments (`domains.tf`); preserve branch/redirect settings.
 
 It does **not** manage deployments — those are triggered by the Vercel GitHub integration on every push to `main`.
-It does not manage DNS, domain registration, GitHub secrets, Vercel-managed system variables, or environment-variable values.
+It does not manage DNS, domain registration, GitHub secrets, Vercel-managed system variables, or sensitive environment-variable values.
 
 ## Cloud DNS root
 
@@ -55,31 +55,13 @@ workspace. Local `terraform plan` for the Vercel root requires
 
 Use `terraform validate` and `terraform fmt` for local validation. Imports write state and must target an explicitly identified existing resource; applies require a reviewed plan.
 
-## Vercel env var value-drift pattern (critical)
+## Vercel environment variable ownership
 
-Values for `vercel_project_environment_variable` resources are **managed in the Vercel dashboard**, not in Terraform.
-
-- Both `vercel_project_environment_variable.apps` and `vercel_shared_environment_variable.apps` use `value = ""` as a placeholder. Create new definitions with Terraform, then set their real values in Vercel before deploying. Import definitions that already exist in Vercel.
-- `lifecycle { ignore_changes = [value] }` preserves values set in Vercel during updates, not creation or replacement. Recreated variables need their real values set again.
-- Terraform **does** enforce: key name, target environments, branch scope, and `sensitive` flag. Drift on those will appear in `terraform plan`.
-- API origins and Corepack use `local.shared_env`, linked to all three projects. Do not duplicate those keys in `local.app_env`: project-local values override shared ones. Shared Production uses the production API; Preview/Development use staging. reCAPTCHA keys and secrets stay project-specific.
-
-**Never** remove the `lifecycle` block or populate `value` with a real secret — that would store the secret in HCP Terraform state.
-
-## Adding a new environment variable
-
-1. Add an entry to `local.app_env` in `env_vars.tf` (or `local.shared_env` for a shared key), with the correct environment scope and sensitivity:
-
-   ```hcl
-   web_my_var = { app = "web", key = "MY_VAR", target = ["production"], sensitive = true }
-   ```
-
-2. Review and apply the Terraform plan to create the definition with an empty placeholder. Retain `ignore_changes = [value]`.
-3. Set its real value in the **Vercel dashboard** before deploying any application that needs it. Never commit or log the value.
-4. Register the key in the owning app's `src/env.ts` if the app code needs to read it; framework/tooling keys follow their respective entry points.
-5. Deploy or redeploy the affected applications.
-
-If the variable already exists in Vercel, retrieve its ID without logging its value and import it into the corresponding resource instead of creating a duplicate. Review and apply the import plan, then remove the completed import block. Do not deploy while a required variable still has an empty placeholder.
+- Manage non-sensitive project values in `local.app_env_config` and shared values in `local.shared_env`. Terraform enforces these values along with their targets and branch scopes.
+- Keep credentials in `local.app_env_dashboard` with `value = ""` and `ignore_changes = [value]`. This includes the Development `FLAGS_SECRET` and Maps Embed keys, which their owning GCP workspaces classify as sensitive. Vercel's `sensitive` setting controls how the value is stored there.
+- Configure required dashboard-managed values in Vercel after creating or recreating a variable. Never commit or log credential values.
+- Use a `moved` block when moving an existing variable between Terraform resources. For a variable that exists in Vercel and is unmanaged, import its ID into the owning resource.
+- Register app variables in the owning app's `src/env.ts` where needed. Vercel applies environment changes to new deployments.
 
 ## Vercel workspace setup (first-time / CI)
 

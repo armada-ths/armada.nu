@@ -1,6 +1,6 @@
 # armada.nu Terraform — Vercel
 
-This root manages the Web, Photos and Order Vercel projects, their environment-variable definitions and domain assignments. Deployments are handled by Vercel's GitHub integration. Environment values, automation bypass tokens, GitHub secrets, DNS and domain registration are managed separately.
+This root manages the Web, Photos and Order Vercel projects, their environment-variable definitions, non-sensitive values and domain assignments. Deployments are handled by Vercel's GitHub integration. Sensitive values, automation bypass tokens, GitHub secrets, DNS and domain registration are managed separately.
 
 ## Projects and domains
 
@@ -18,47 +18,37 @@ Standard Protection (`standard_protection_new`) makes only production custom dom
 
 ## Files and state
 
-| File                  | Purpose                                             |
-| --------------------- | --------------------------------------------------- |
-| `versions.tf`         | Terraform and Vercel provider requirements          |
-| `.terraform.lock.hcl` | Selected provider versions                          |
-| `variables.tf`        | Configurable inputs                                 |
-| `projects.tf`         | The three `vercel_project.apps` resources           |
-| `env_vars.tf`         | Project-specific and shared environment definitions |
-| `domains.tf`          | Domain assignments and routing data sources         |
-| `outputs.tf`          | Project identifiers and public DNS recommendations  |
-| `prod.auto.tfvars`    | Non-secret defaults                                 |
-| `backend.tf.example`  | HCP Terraform backend template                      |
+| File                  | Purpose                                            |
+| --------------------- | -------------------------------------------------- |
+| `versions.tf`         | Terraform and Vercel provider requirements         |
+| `.terraform.lock.hcl` | Selected provider versions                         |
+| `variables.tf`        | Configurable inputs                                |
+| `projects.tf`         | The three `vercel_project.apps` resources          |
+| `env_vars.tf`         | Project-specific and shared environment variables  |
+| `domains.tf`          | Domain assignments and routing data sources        |
+| `outputs.tf`          | Project identifiers and public DNS recommendations |
+| `prod.auto.tfvars`    | Non-secret defaults                                |
+| `backend.tf.example`  | HCP Terraform backend template                     |
 
 The HCP workspace is `THS-Armada/armadanu-vercel-prod`. It requires a sensitive `VERCEL_API_TOKEN` environment variable. The provider uses v5; the exact selected version is pinned in `.terraform.lock.hcl`.
 
 ## Environment variables
 
-Actual values are set and rotated in Vercel, never committed. Both project-specific and shared Terraform resources use `value = ""` and `ignore_changes = [value]`. This preserves values of existing managed variables; it does not configure a valid value for a new variable. Protect Terraform state and API credentials.
+Terraform manages non-sensitive values in `local.app_env_config`, `local.shared_env` and the Web CMS preview resources. This includes reCAPTCHA site keys, the reCAPTCHA project ID, Eventro campaign IDs, CMS origins and Corepack. The default Eventro campaign ID is intentionally empty in Preview and Development. The `staging` branch has its own ID.
 
-Terraform controls key names, environment targets, sensitivity, project links and project-specific branch scope. Project-local variables take precedence over shared variables; do not duplicate shared API/Corepack keys in `local.app_env`.
+| Scope                    | `NEXT_PUBLIC_API_URL`           |
+| ------------------------ | ------------------------------- |
+| All production projects  | `https://cms.armada.nu`         |
+| Web `staging` preview    | `https://staging.cms.armada.nu` |
+| Other Web previews       | `https://cms.armada.nu`         |
+| Photos and Order preview | `https://staging.cms.armada.nu` |
+| All development targets  | `https://staging.cms.armada.nu` |
 
-| Shared key                     | Environments                     | Value configured in Vercel      |
-| ------------------------------ | -------------------------------- | ------------------------------- |
-| `NEXT_PUBLIC_API_URL`          | Production                       | `https://cms.armada.nu`         |
-| `NEXT_PUBLIC_API_URL`          | Preview, Development             | `https://staging.cms.armada.nu` |
-| `ENABLE_EXPERIMENTAL_COREPACK` | Production, Preview, Development | `1`                             |
+Project-level variables take precedence over shared values, and branch-specific preview variables take precedence over the preview default. The shared `ENABLE_EXPERIMENTAL_COREPACK` value is `1` in all three environments. Vercel applies environment changes to new deployments.
 
-These definitions link to all three projects. All preview branches use staging; local apps can override the API in their own `.env.local`. Public values must be available at build time. Changes to Vercel environment values require a new deployment to take effect.
+Credential values stay in Vercel. `local.app_env_dashboard` uses an empty placeholder with `ignore_changes = [value]` to preserve existing values during updates. Set the value in Vercel when a credential variable is created or recreated. This also applies to the Development `FLAGS_SECRET` and to Maps Embed keys, which the owning GCP workspaces classify as sensitive.
 
-Web owns sales, reCAPTCHA, Eventro, feature flag and revalidation variables. Photos owns its public reCAPTCHA keys. Order owns production/preview access tokens and the corresponding CMS submission credentials.
-
-To add a new variable that does not already exist in Vercel:
-
-1. Add its definition to `local.app_env` (or `local.shared_env` for a shared key), with the correct environment scope and sensitivity. Retain `ignore_changes = [value]`.
-2. Review and apply the Terraform plan to create the variable with an empty placeholder value.
-3. Set its real value in the Vercel dashboard before deploying any application that needs it. Never commit or log the value.
-4. Register application keys in the owning app's `src/env.ts`. Framework/tooling keys follow their respective entry points.
-5. Deploy or redeploy the affected applications to use the configured value.
-
-If the variable already exists in Vercel, retrieve its ID without logging its value, add its Terraform definition and import it into the corresponding resource instead of creating a duplicate. Review and apply the import plan, then remove the completed import block.
-
-`ignore_changes = [value]` preserves manually configured values during updates, not creation or replacement. Set the real value again if Terraform recreates a variable. Do not deploy to production while a required variable still has an empty placeholder.
+Use a Terraform `moved` block to preserve the Vercel variable ID when moving an existing definition between resources. Import any existing Vercel variable that Terraform does not yet track into the appropriate resource. Register application variables in the owning app's `src/env.ts` as needed.
 
 ## DNS output and apply order
 
