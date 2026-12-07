@@ -5,15 +5,15 @@ import { EventsTimeline } from "@/app/[locale]/student/events/_components/Events
 import { ComingSoonPage } from "@/components/shared/ComingSoonPage"
 import { Page } from "@/components/shared/Page"
 import { feature } from "@/components/shared/feature"
-import { Event, fetchEvents } from "@/components/shared/hooks/api/useEvents"
+import { fetchEvents } from "@/components/shared/hooks/api/useEvents"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { translations } from "@/i18n/dictionaries"
 import { getRequestLocale } from "@/lib/i18n-server"
-import { eventDateTimeToEpochSeconds } from "@/lib/utils"
 import { Metadata } from "next"
 import { Link } from "@armada/shared/i18n/navigation"
 
 import { eventsText } from "@/i18n/dictionaries"
+import { getUpcomingEvents } from "./_data/events"
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale()
@@ -24,37 +24,6 @@ export async function generateMetadata(): Promise<Metadata> {
     title: dict.title,
     description: dict.description
   })
-}
-
-function toSeconds(date: Event["eventStart"]) {
-  return eventDateTimeToEpochSeconds(date) ?? Number.MAX_SAFE_INTEGER
-}
-
-function orderEvents(events: Event[], nowInSeconds: number) {
-  const sorted = events
-    .slice()
-    .sort((a, b) => toSeconds(a.eventStart) - toSeconds(b.eventStart))
-
-  const upcoming: Event[] = []
-
-  for (const event of sorted) {
-    const startSeconds =
-      eventDateTimeToEpochSeconds(event.eventStart) ?? nowInSeconds
-    const endSeconds =
-      eventDateTimeToEpochSeconds(event.eventEnd) ?? startSeconds
-    const registrationSeconds =
-      eventDateTimeToEpochSeconds(event.registrationEnd) ?? startSeconds
-    const relevanceTimestamp = Math.max(
-      endSeconds,
-      registrationSeconds,
-      startSeconds
-    )
-    if (relevanceTimestamp >= nowInSeconds) {
-      upcoming.push(event)
-    }
-  }
-
-  return [...upcoming]
 }
 
 export default async function EventPage() {
@@ -68,7 +37,7 @@ export default async function EventPage() {
   const events = await fetchEvents({ next: { revalidate: 86400 } })
 
   const nowInSeconds = Math.floor(Date.now() / 1000)
-  const orderedEvents = orderEvents(events, nowInSeconds)
+  const orderedEvents = getUpcomingEvents(events, nowInSeconds)
 
   return (
     <Page.Background withIndents>
